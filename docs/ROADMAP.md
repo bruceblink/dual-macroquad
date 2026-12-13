@@ -17,7 +17,7 @@
 
 ## 当前发布状态
 
-截至 2026-12-13，四个 workspace crate 的开发版本均为 `0.1.0`，无正式 Tag 或 GitHub Release。M4-1 主线 CI [49066009114](https://github.com/bruceblink/dual-macroquad/actions/runs/49066009114) 已通过；M4-2A 本地摘要验收完成，远端 CI 须独立确认。下一项为 M4-2B 连接状态机。发布治理不替代功能阶段验收。
+截至 2026-12-13，四个 workspace crate 的版本为 `0.1.0-preview.1`。本版本作为开发预览发布；仅覆盖 Linux CI 和源码构建，不宣称 M4-2B 在线功能、macOS/Windows 安装包或稳定支持。下一项为 M4-2B 连接状态机。发布治理不替代功能阶段验收。
 
 - [变更记录](../CHANGELOG.md) 使用 Unreleased 记录尚未发行的变更。
 - [构建与部署手册](DEPLOYMENT.md) 说明当前可构建目标及尚未验收的平台。
