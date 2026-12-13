@@ -33,6 +33,6 @@ python3 -B scripts/audit_native.py /tmp/dual-native-dev \
 
 ## 后续门禁
 
-M5-2B 已使用 [Ubuntu 22.04 用户态基线](LINUX_BASELINE.md) 构建，独立审计确认两个 ELF 最高 GLIBC 符号版本 2.34，并在另一套 Ubuntu 22.04 用户态完成完整双窗口、虚拟 PCM 和 loopback smoke。审计输出本身仍不宣称目标运行已验证；运行证据另行绑定包。不得通过修改 ELF 版本字符串或绕过 ABI 检查制造兼容性。另行核查缺失许可证候选的上游确切版本及所有对应源码义务。通过后才进入平台包与正式发行工作。
+M5-2B 已使用 [Ubuntu 22.04 用户态基线](LINUX_BASELINE.md) 构建，独立审计确认两个 ELF 最高 GLIBC 符号版本 2.34，并在另一套 Ubuntu 22.04 用户态完成完整双窗口、虚拟 PCM 和 loopback smoke。审计输出本身仍不宣称目标运行已验证；运行证据另行绑定包。不得通过修改 ELF 版本字符串或绕过 ABI 检查制造兼容性。M5-2C 提供 [精确上游通知与源码证据收集](LICENSE_EVIDENCE.md)，已补充 dasp_sample 0.11.0 的上游原始通知；quad-rand 0.2.3 缺项和完整对应源码审核仍阻塞发行。平台开发包可独立实现，但不得跳过发行门禁。
 
 CI 只在既有 Release 元数据步骤运行 11 项合成归档/ABI 回归测试；不增加常规 Job、矩阵、完整打包或产物上传。
