@@ -1,4 +1,5 @@
 //! Local match ownership and transitions, independent of the window loop.
+use dual_session::{FrameOutcome, PairedInput, Reset, Session};
 use dual_sim::{
     AiController, AiDifficulty, ArenaKind, FrameSnapshot, PlayerInput, Side, Simulation,
     SimulationConfig,
@@ -74,10 +75,10 @@ impl MatchSelection {
     }
 }
 
-/// Owns both the simulation and its AI input producers; only this module replaces a match.
+/// Local input adapter: owns the session and AI producers, not the rule clock.
 pub(super) struct LocalMatch {
     selection: MatchSelection,
-    simulation: Simulation,
+    session: Session,
     ai: [Option<AiController>; 2],
 }
 
@@ -87,17 +88,18 @@ impl LocalMatch {
     }
 
     fn with_seed(selection: MatchSelection, seed: u64) -> Self {
-        let simulation = Simulation::new(
+        let session = Session::new(
             SimulationConfig {
                 arena: selection.arena,
                 ..SimulationConfig::default()
             },
             seed,
-        );
+        )
+        .expect("valid local match configuration");
         let ai = create_ai_pair(selection.choice.mode(), selection.choice.difficulty(), seed);
         Self {
             selection,
-            simulation,
+            session,
             ai,
         }
     }
@@ -107,40 +109,76 @@ impl LocalMatch {
     }
 
     pub(super) fn simulation(&self) -> &Simulation {
-        &self.simulation
+        self.session.simulation()
     }
 
     pub(super) fn start(&mut self, selection: MatchSelection) {
-        *self = Self::new(selection);
+        self.replace_match(selection, MATCH_SEED);
+    }
+
+    fn replace_match(&mut self, selection: MatchSelection, seed: u64) {
+        let config = SimulationConfig {
+            arena: selection.arena,
+            ..SimulationConfig::default()
+        };
+        self.session
+            .reset(self.session.cursor(), Reset::ReplaceMatch { config, seed })
+            .expect("valid local match replacement");
+        self.selection = selection;
+        self.ai = create_ai_pair(selection.choice.mode(), selection.choice.difficulty(), seed);
     }
 
     /// R retains score for a round restart/advance, but clears score for a completed match.
     pub(super) fn restart_or_advance(&mut self) {
-        if self.simulation.score().is_complete() {
-            self.start(self.selection);
+        let transition = if self.simulation().score().is_complete() {
+            self.ai = create_ai_pair(
+                self.selection.choice.mode(),
+                self.selection.choice.difficulty(),
+                MATCH_SEED,
+            );
+            Reset::Rematch { seed: MATCH_SEED }
+        } else if self.simulation().round_result().is_some() {
+            Reset::AdvanceRound
         } else {
-            self.simulation.reset_round();
-        }
+            Reset::RestartActiveRound
+        };
+        self.session
+            .reset(self.session.cursor(), transition)
+            .expect("valid local round transition");
     }
 
     /// Preserve reproducibility without replaying the exact same demo forever.
     pub(super) fn restart_demo(&mut self) {
         debug_assert_eq!(self.selection.choice.mode(), GameMode::Demo);
-        *self = Self::with_seed(self.selection, self.simulation.seed().wrapping_add(1));
+        self.replace_match(self.selection, self.simulation().seed().wrapping_add(1));
     }
 
-    pub(super) fn step(&mut self, local_inputs: impl FnOnce(&FrameSnapshot) -> [PlayerInput; 2]) {
-        if self.simulation.round_result().is_some() {
-            return;
+    pub(super) fn step(
+        &mut self,
+        local_inputs: impl FnOnce(&FrameSnapshot) -> [PlayerInput; 2],
+    ) -> Option<FrameOutcome> {
+        if self.simulation().round_result().is_some() {
+            return None;
         }
-        let snapshot = self.simulation.snapshot();
+        let id = self
+            .session
+            .next_frame()
+            .expect("local frame counter available");
+        let snapshot = self.simulation().snapshot();
         let mut inputs = local_inputs(&snapshot);
         for (input, controller) in inputs.iter_mut().zip(&mut self.ai) {
             if let Some(controller) = controller {
                 *input = controller.next_input(&snapshot);
             }
         }
-        self.simulation.step(inputs);
+        Some(
+            self.session
+                .advance(PairedInput {
+                    id,
+                    players: inputs,
+                })
+                .expect("valid local paired input"),
+        )
     }
 }
 
@@ -166,7 +204,7 @@ mod tests {
     #[test]
     fn new_selection_replaces_simulation_and_input_ownership() {
         let mut session = LocalMatch::new(MatchSelection::default());
-        session.step(|_| [PlayerInput::empty(); 2]);
+        let _ = session.step(|_| [PlayerInput::empty(); 2]);
         assert_eq!(session.simulation().frame(), 1);
         let selection = MatchSelection {
             choice: ModeChoice::Advanced,
@@ -189,13 +227,40 @@ mod tests {
     }
 
     #[test]
+    fn local_lifecycle_never_reuses_frame_identity() {
+        let mut local = LocalMatch::new(MatchSelection::default());
+        let first = local.step(|_| [PlayerInput::empty(); 2]).unwrap().id;
+        assert_eq!(first.generation, 0);
+        assert_eq!(first.frame, 1);
+
+        local.restart_or_advance();
+        let restarted = local.step(|_| [PlayerInput::empty(); 2]).unwrap().id;
+        assert_eq!(restarted.generation, 1);
+        assert_eq!(restarted.frame, 1);
+
+        local.start(MatchSelection {
+            choice: ModeChoice::Local,
+            arena: ArenaKind::CentralCover,
+        });
+        let replaced = local.step(|_| [PlayerInput::empty(); 2]).unwrap().id;
+        assert_eq!(replaced.generation, 2);
+        assert_eq!(replaced.frame, 1);
+
+        local.start(MatchSelection::default());
+        local.restart_demo();
+        let demo = local.step(|_| [PlayerInput::empty(); 2]).unwrap().id;
+        assert_eq!(demo.generation, 4);
+        assert_eq!(demo.frame, 1);
+    }
+
+    #[test]
     fn demo_owns_both_inputs_and_uses_reproducible_successive_seeds() {
         let mut a = LocalMatch::new(MatchSelection::default());
         let mut b = LocalMatch::new(MatchSelection::default());
         for _ in 0..2 {
             for _ in 0..30 {
-                a.step(|_| [PlayerInput::empty(); 2]);
-                b.step(|_| {
+                let _ = a.step(|_| [PlayerInput::empty(); 2]);
+                let _ = b.step(|_| {
                     [PlayerInput {
                         right: true,
                         shortbow: true,
@@ -236,7 +301,7 @@ mod tests {
                     while session.simulation().round_result().is_none()
                         && session.simulation().frame() < ROUND_FRAME_LIMIT
                     {
-                        session.step(|snapshot| {
+                        let _ = session.step(|snapshot| {
                             [scripted_player.next_input(snapshot), PlayerInput::empty()]
                         });
                     }
@@ -248,7 +313,11 @@ mod tests {
                     assert_eq!(score.player_one_wins + score.player_two_wins, round);
                     assert_eq!(result.match_complete(), score.is_complete());
                     let terminal = session.simulation().snapshot();
-                    session.step(|_| panic!("finished round sampled local input"));
+                    assert!(
+                        session
+                            .step(|_| panic!("finished round sampled local input"))
+                            .is_none()
+                    );
                     assert_eq!(session.simulation().snapshot(), terminal);
                     println!(
                         "{choice:?} {arena:?} round {round}: {}:{} frames={} complete={}",
@@ -289,10 +358,10 @@ mod tests {
         };
         for round in 1..=3 {
             for _ in 0..dual_sim::LONGBOW_CHARGE_FRAMES {
-                session.step(|_| [held, PlayerInput::empty()]);
+                let _ = session.step(|_| [held, PlayerInput::empty()]);
             }
             for _ in 0..60 {
-                session.step(|_| [PlayerInput::empty(); 2]);
+                let _ = session.step(|_| [PlayerInput::empty(); 2]);
                 if session.simulation().round_result().is_some() {
                     break;
                 }
@@ -304,7 +373,11 @@ mod tests {
             assert_eq!(result.round_number(), round);
             assert_eq!(session.simulation().score().player_one_wins, round);
             let terminal = session.simulation().snapshot();
-            session.step(|_| panic!("terminal rounds must not sample inputs"));
+            assert!(
+                session
+                    .step(|_| panic!("terminal rounds must not sample inputs"))
+                    .is_none()
+            );
             assert_eq!(session.simulation().snapshot(), terminal);
             session.restart_or_advance();
             assert_eq!(

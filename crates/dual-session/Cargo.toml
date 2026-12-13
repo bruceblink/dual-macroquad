@@ -1,0 +1,13 @@
+[package]
+name = "dual-session"
+version = "0.1.0"
+description = "Deterministic frame and lifecycle boundary for Dual sessions"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dual-sim = { path = "../dual-sim" }
+
+[lints]
+workspace = true

@@ -2,7 +2,7 @@
 
 ## 适用范围
 
-Dual 当前是 Rust + Macroquad 原生桌面游戏。仓库包含本地客户端、规则和协议 crate，不包含独立网络服务、Web 部署或 OCI 镜像。无需 Java、Gradle 或 JVM。服务端部署须在 M4 实现后另行验收，不提前承诺 Docker、Kubernetes 或公网服务可用。
+Dual 当前是 Rust + Macroquad 原生桌面游戏。仓库包含本地客户端、规则、协议和会话 crate，不包含独立网络服务、Web 部署或 OCI 镜像。无需 Java、Gradle 或 JVM。服务端部署须在 M4 实现后另行验收，不提前承诺 Docker、Kubernetes 或公网服务可用。
 
 ## 从源码构建
 

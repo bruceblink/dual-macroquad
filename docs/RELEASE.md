@@ -2,7 +2,7 @@
 
 ## 1. 适用范围和状态
 
-本规范适用于 bruceblink/dual-macroquad。独立项目使用 SemVer（MAJOR.MINOR.PATCH），Tag 格式为 `vMAJOR.MINOR.PATCH`。三个 workspace crate 统一版本；Cargo.lock 必须同步。不改历史 Java 项目，不重用其 Tag。
+本规范适用于 bruceblink/dual-macroquad。独立项目使用 SemVer（MAJOR.MINOR.PATCH），Tag 格式为 `vMAJOR.MINOR.PATCH`。全部 workspace crate 统一版本；Cargo.lock 必须同步。不改历史 Java 项目，不重用其 Tag。
 
 当前 0.1.0 是未发行开发版本。稳定发行对应 ROADMAP 的 M6；M6 之前可以发行明确标注为 prerelease 的开发预览，但必须明确目标平台、功能范围、剩余限制和实际验收证据。版本号本身不代表支持平台或稳定性。
 

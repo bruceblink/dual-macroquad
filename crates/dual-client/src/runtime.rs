@@ -254,15 +254,18 @@ impl ClientRuntime {
         let steps = self
             .clock
             .run_frame(combat_active && !was_hit_stopped, seconds, || {
-                self.session
-                    .step(|snapshot| self.local_input.next_inputs(snapshot, game_mode));
-                let simulation = self.session.simulation();
-                let snapshot = simulation.snapshot();
-                self.visual_effects.advance(&snapshot);
-                self.combat_feedback.record(&snapshot);
-                self.tactical_feedback.record(simulation.events());
-                audio.play_events(simulation.events());
-                if simulation.round_result().is_some() || self.combat_feedback.hit_stopped() {
+                let Some(outcome) = self
+                    .session
+                    .step(|snapshot| self.local_input.next_inputs(snapshot, game_mode))
+                else {
+                    return TickControl::Stop;
+                };
+                let snapshot = &outcome.snapshot;
+                self.visual_effects.advance(snapshot);
+                self.combat_feedback.record(snapshot);
+                self.tactical_feedback.record(&snapshot.events);
+                audio.play_events(&snapshot.events);
+                if snapshot.round_result.is_some() || self.combat_feedback.hit_stopped() {
                     TickControl::Stop
                 } else {
                     TickControl::Continue
@@ -552,10 +555,10 @@ mod tests {
             ..PlayerInput::empty()
         };
         for _ in 0..dual_sim::LONGBOW_CHARGE_FRAMES {
-            runtime.session.step(|_| [held, PlayerInput::empty()]);
+            let _ = runtime.session.step(|_| [held, PlayerInput::empty()]);
         }
         for _ in 0..20 {
-            runtime.session.step(|_| [PlayerInput::empty(); 2]);
+            let _ = runtime.session.step(|_| [PlayerInput::empty(); 2]);
             if runtime.session.simulation().round_result().is_some() {
                 break;
             }
@@ -584,7 +587,7 @@ mod tests {
         ready(&mut runtime, &mut audio);
         // Advance the deterministic demo without window timing until it completes a round.
         for _ in 0..10800 {
-            runtime.session.step(|_| [PlayerInput::empty(); 2]);
+            let _ = runtime.session.step(|_| [PlayerInput::empty(); 2]);
             if runtime.session.simulation().round_result().is_some() {
                 break;
             }
