@@ -68,7 +68,8 @@ the next pair is admitted.
 
 ## Next stage
 
-M4-4 integrates a bounded network adapter and online mode into the actual
+M4-4A implements the bounded [network client worker](NET_CLIENT.md) and
+verifies real dual-worker TCP matches. M4-4B integrates it into the actual
 Macroquad client. M4-5 verifies real graphical clients. LAN/public exposure,
 multi-match concurrency, encrypted transport, identity/authentication,
 anti-cheat, resource limits under hostile traffic and cross-platform

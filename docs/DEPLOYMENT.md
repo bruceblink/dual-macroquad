@@ -2,7 +2,7 @@
 
 ## 适用范围
 
-Dual 当前是 Rust + Macroquad 原生桌面游戏。仓库包含本地客户端、规则、协议、会话及本机回环 Tokio Relay 原型，不包含公网服务、Web 部署或 OCI 镜像。无需 Java、Gradle 或 JVM。
+Dual 当前是 Rust + Macroquad 原生桌面游戏。仓库包含本地客户端、规则、协议、会话、本机回环 Tokio Relay 原型及独立网络客户端 worker，不包含公网服务、Web 部署或 OCI 镜像。无需 Java、Gradle 或 JVM。
 
 ## 从源码构建
 
@@ -52,12 +52,13 @@ Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python 
 cargo run --locked -p dual-relay --release -- 127.0.0.1:4100
 ```
 
-默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。Macroquad 客户端尚未接入 Relay。详见 [Relay 传输规范](RELAY.md)。
+默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。独立网络客户端 worker 已通过真实 TCP 测试；Macroquad 窗口尚未接入 Relay。详见 [客户端规范](NET_CLIENT.md) 与 [Relay 传输规范](RELAY.md)。
 
 复跑 TCP 验收：
 
 ```bash
 cargo test --locked -p dual-relay
+cargo test --locked -p dual-net-client
 ```
 
 OCI 镜像当前不适用。未来公网服务及镜像须独立验收 TLS、鉴权、健康检查、日志、镜像 digest、签名验证和回滚方法；不得将本机原型公开部署。

@@ -1,0 +1,19 @@
+[package]
+name = "dual-net-client"
+version = "0.1.0"
+description = "Bounded V1 online client worker for Dual"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+dual-protocol = { path = "../dual-protocol" }
+dual-session = { path = "../dual-session" }
+dual-sim = { path = "../dual-sim" }
+tokio = { version = "1.53.1", features = ["rt", "macros", "net", "io-util", "time", "sync"] }
+
+[dev-dependencies]
+dual-relay = { path = "../dual-relay" }
+
+[lints]
+workspace = true

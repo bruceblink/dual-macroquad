@@ -6,6 +6,7 @@ members = [
     "crates/dual-session",
     "crates/dual-client",
     "crates/dual-relay",
+    "crates/dual-net-client",
 ]
 
 [workspace.package]
