@@ -33,6 +33,8 @@
 
 - M5-2C 归档精确上游源码与通知，验证 crate 原始文件和 Git tree；补充 dasp_sample 原始通知，保留 quad-rand 缺项及发行阻塞。
 
+- M5-3A 实现原生 Apple Silicon App Bundle 构建契约、候选 macOS 13.0、Mach-O 与 plist 校验、源码和哈希归档、本地 ad-hoc 验签入口；原生 Mac 构建及运行待验收。
+
 ### Changed
 
 - 统一客户端运行时、模态命令、固定步长调度、快照渲染和焦点输入隔离。
