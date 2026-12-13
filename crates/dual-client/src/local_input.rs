@@ -149,8 +149,9 @@ fn read_local_input(
     pointer: &PointerCombatInput,
     keyboard: &KeyboardCombatInput,
     shortbow_pressed: bool,
+    side: Side,
 ) -> PlayerInput {
-    let player = snapshot.players[Side::One.index()];
+    let player = snapshot.players[side.index()];
     PlayerInput {
         up: keyboard.is_down(KeyCode::W) || keyboard.is_down(KeyCode::Up),
         down: keyboard.is_down(KeyCode::S) || keyboard.is_down(KeyCode::Down),
@@ -343,6 +344,7 @@ impl LocalInput {
             &self.pointer,
             &self.keyboard,
             self.edges.take_player_one_shortbow(),
+            Side::One,
         );
         let two = if mode == GameMode::LocalTwoPlayer {
             read_local_opponent_input(&self.keyboard, self.edges.take_player_two_shortbow())
@@ -350,6 +352,25 @@ impl LocalInput {
             PlayerInput::empty()
         };
         [one, two]
+    }
+
+    /// Both online sides use the same physical controls, but mouse aim is
+    /// relative to the assigned player's canonical world position.
+    pub(super) fn next_online_input(
+        &mut self,
+        snapshot: &FrameSnapshot,
+        side: Side,
+    ) -> PlayerInput {
+        if !self.keyboard.enabled {
+            return PlayerInput::empty();
+        }
+        read_local_input(
+            snapshot,
+            &self.pointer,
+            &self.keyboard,
+            self.edges.take_player_one_shortbow(),
+            side,
+        )
     }
 
     pub(super) fn clear_actions(&mut self) {
@@ -580,6 +601,36 @@ mod tests {
         assert_eq!(
             input.next_inputs(&snapshot, mode),
             [PlayerInput::empty(); 2]
+        );
+    }
+
+    #[test]
+    fn online_assigned_side_uses_its_own_position_with_same_controls() {
+        let snapshot =
+            dual_sim::Simulation::new(dual_sim::SimulationConfig::default(), 1).snapshot();
+        let mut input = LocalInput::default();
+        input.sample(true, GameMode::VersusAi, false, PhysicalFrame::default());
+        input.sample(
+            true,
+            GameMode::VersusAi,
+            true,
+            PhysicalFrame {
+                held: HashSet::from([KeyCode::W, KeyCode::Z, KeyCode::X]),
+                pressed: HashSet::from([KeyCode::Z]),
+                aim: Some(WorldVec2::new(640.0, 360.0)),
+                ..PhysicalFrame::default()
+            },
+        );
+        let two = input.next_online_input(&snapshot, Side::Two);
+        assert!(two.up && two.shortbow && two.longbow);
+        assert_eq!(two.aim_angle, Some(std::f32::consts::FRAC_PI_2));
+        let one = input.next_online_input(&snapshot, Side::One);
+        assert!(one.up && !one.shortbow && one.longbow);
+        assert_eq!(one.aim_angle, Some(-std::f32::consts::FRAC_PI_2));
+        input.sample(false, GameMode::VersusAi, true, PhysicalFrame::default());
+        assert_eq!(
+            input.next_online_input(&snapshot, Side::Two),
+            PlayerInput::empty()
         );
     }
 

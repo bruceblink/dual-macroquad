@@ -5,8 +5,8 @@
 dual-net-client is a window-independent V1 client library. It owns a real
 loopback TCP connection and an independent dual-session rule instance.
 It has no Macroquad, renderer, audio, AI, or UI wall-clock dependency.
-The actual graphical client will consume this library in M4-4B. This is
-not yet an online game mode or a public network client.
+M4-4B integrates this library into the Macroquad window using OnlineRuntime.
+The game is still a local loopback prototype, not a public network client.
 
 ## Nonblocking window interface
 
@@ -103,5 +103,6 @@ The worker tests drive two actual TCP clients through three complete rounds
 and an authorized rematch against the real Relay. They also use a deliberately
 invalid server to verify no premature confirmed view, identity and own-echo
 checks, digest and round-result rejection, invalid reset rejection, malformed
-framing, idle disconnect, and bounded cancellation. Actual Macroquad
-integration and two-window acceptance remain M4-4B/M4-5 gates.
+framing, idle disconnect, and bounded cancellation. M4-4B verifies real Macroquad dual-window connection, assigned-side movement,
+closure and local-mode restoration; M4-5 still requires a complete graphical
+match including terminal reports, bilateral reset and rematch.

@@ -10,6 +10,7 @@ pub(super) enum MenuAction {
     ChooseMode(ModeChoice),
     ChooseArena(ArenaKind),
     Start,
+    ConnectOnline,
     Cancel,
 }
 
@@ -17,6 +18,7 @@ pub(super) enum MenuAction {
 pub(super) enum MenuOutcome {
     Editing,
     Start(MatchSelection),
+    ConnectOnline,
     Cancel,
 }
 
@@ -35,6 +37,7 @@ impl ModeMenu {
             MenuAction::ChooseMode(choice) => self.draft.choice = choice,
             MenuAction::ChooseArena(arena) => self.draft.arena = arena,
             MenuAction::Start => return MenuOutcome::Start(self.draft),
+            MenuAction::ConnectOnline => return MenuOutcome::ConnectOnline,
             MenuAction::Cancel => return MenuOutcome::Cancel,
         }
         MenuOutcome::Editing
@@ -43,6 +46,8 @@ impl ModeMenu {
     pub(super) fn keyboard_action(&self, pressed: impl Fn(KeyCode) -> bool) -> Option<MenuAction> {
         if pressed(KeyCode::Escape) || pressed(KeyCode::Tab) {
             Some(MenuAction::Cancel)
+        } else if pressed(KeyCode::Key5) {
+            Some(MenuAction::ConnectOnline)
         } else if pressed(KeyCode::Enter) {
             Some(MenuAction::Start)
         } else if let Some(choice) = shortcut_choice(&pressed) {
@@ -98,7 +103,7 @@ const OPEN_CENTER: Vec2 = Vec2::new(1008.0, 44.0);
 const OPEN_WIDTH: f32 = 152.0;
 const OPEN_HEIGHT: f32 = 40.0;
 
-const BUTTONS: [Button; 9] = [
+const BUTTONS: [Button; 10] = [
     Button::new(
         400.0,
         240.0,
@@ -148,6 +153,13 @@ const BUTTONS: [Button; 9] = [
         "CENTRAL COVER",
         MenuAction::ChooseArena(ArenaKind::CentralCover),
     ),
+    Button::new(
+        640.0,
+        622.0,
+        360.0,
+        "5  CONNECT ONLINE (LOCALHOST)",
+        MenuAction::ConnectOnline,
+    ),
     Button::new(520.0, 548.0, 220.0, "START / ENTER", MenuAction::Start),
     Button::new(760.0, 548.0, 220.0, "BACK / ESC", MenuAction::Cancel),
 ];
@@ -182,7 +194,7 @@ pub(super) fn draw_overlay(menu: ModeMenu, viewport: Viewport) {
         viewport.logical_size(ARENA_HEIGHT),
         Color::from_rgba(8, 12, 18, 255),
     );
-    centered(viewport, 148.0, "LOCAL MATCH", 38.0, WHITE);
+    centered(viewport, 148.0, "MATCH MODES", 38.0, WHITE);
     centered(viewport, 190.0, "SELECT MODE", 20.0, WHITE);
     centered(viewport, 368.0, "SELECT ARENA", 20.0, WHITE);
     centered(

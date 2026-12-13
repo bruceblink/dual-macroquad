@@ -14,17 +14,37 @@
 cargo run --locked -p dual-client --release
 ```
 
-当前支持 AI 演示、三档人机难度、本地双人、开放场地、中央掩体场地、暂停、音量设置、回合报告与整场再战。竞技场逻辑分辨率为 1280×720。
+当前支持 AI 演示、三档人机难度、本地双人、开放场地、中央掩体场地、暂停、音量设置、回合报告与整场再战，以及本机回环联机原型。竞技场逻辑分辨率为 1280×720。
 
 打开 MODES / TAB 或按 Tab 选择模式；START / Enter 确认；BACK / Escape 或 Tab 返回。1、2、3 为三档人机，4 为本地双人，M 为演示。C 切换场地，P 暂停，O 打开设置，R 重置或进入下一回合。玩家一使用 WASD 或方向键移动，鼠标瞄准，Z / 左键使用短弓，X / 右键蓄力长弓。玩家二使用 IJKL 移动，TFGH 瞄准，B / V 攻击。
 
+## 本机联机（开发原型）
+
+启动 Relay：
+
+~~~bash
+cargo run --locked -p dual-relay --release -- 127.0.0.1:4100
+~~~
+
+在两个独立终端各启动一次游戏：
+
+~~~bash
+cargo run --locked -p dual-client --release
+~~~
+
+在两个客户端分别按 5，或在模式菜单选择 CONNECT ONLINE (LOCALHOST)。默认地址为 127.0.0.1:4100，可通过 DUAL_RELAY_ADDR 指定其他非零回环端口。双方均使用 WASD/方向键、鼠标、Z/X 或左右鼠标键控制 Relay 分配的玩家侧。联机中无本地暂停和单方重置；终局双方均按 R 申请下一回合或再战。Escape、Tab 或 LEAVE 返回原本地模式。配对等待与阶段超时由 Relay 限制，关闭后须显式重新连接。
+
+本机双窗口移动同步、断线和返回本地模式已通过 Linux X11 虚拟窗口验收；完整双窗口比赛仍需 M4-5 验收。不可用于公网部署。
+
 ## 实际运行界面
 
-![模式选择](docs/acceptance/macroquad/2026-12-12-mode-menu.png)
+![含本机联机入口的模式选择](docs/acceptance/macroquad/2026-12-13-m44b-online-menu.png)
 
 ![本地双人中央掩体](docs/acceptance/macroquad/2026-12-12-local-cover.png)
 
-这些截图来自已验收的 Rust Release 客户端。历史截图不是当前实机或联机验收证明。
+![本机联机 Player 1 视图](docs/acceptance/macroquad/2026-12-13-m44b-online-p1.png)
+
+这些截图来自 Linux X11 虚拟窗口的 Rust Release 客户端；不代表 macOS、Windows 实机或完整联机比赛验收。
 
 ## 项目结构
 
@@ -38,7 +58,7 @@ cargo run --locked -p dual-client --release
 - `scripts`：Linux X11 虚拟窗口和虚拟 PCM 验收工具。
 - `docs`：开发路线、拆分来源和验收证据。
 
-`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 与 `dual-net-client` 已通过本机回环双 worker TCP 规则同步及再战测试；Macroquad 游戏窗口尚未接入网络，也未实现公网联机。
+`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 与 `dual-net-client` 已通过本机回环双 worker TCP 规则同步及再战测试；Macroquad 窗口已接入 worker，完成真实双窗口连接、双方移动和退出/断线 smoke。完整双窗口比赛及公网联机尚未验收。
 
 - [M3-3 会话契约](docs/SESSION.md)
 - [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)
@@ -62,9 +82,10 @@ bash scripts/smoke-input-x11.sh /tmp/dual-input-smoke
 bash scripts/smoke-local-x11.sh /tmp/dual-local-smoke
 bash scripts/smoke-lethal-x11.sh /tmp/dual-lethal-smoke
 bash scripts/smoke-feedback-x11.sh /tmp/dual-feedback-smoke
+bash scripts/smoke-online-x11.sh /tmp/dual-online-smoke
 ```
 
-输入与 PCM 具有自动断言；窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
+输入、PCM 与双窗口联机 smoke 具有自动断言；窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
 
 ## 版本与发行
 
@@ -73,6 +94,7 @@ bash scripts/smoke-feedback-x11.sh /tmp/dual-feedback-smoke
 - [变更记录](CHANGELOG.md)
 - [构建与部署手册](docs/DEPLOYMENT.md)
 - [Release 规范与验收门禁](docs/RELEASE.md)
+- [CI 执行与触发规范](docs/CI.md)
 
 ## 开发与来源
 

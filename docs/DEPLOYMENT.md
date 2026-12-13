@@ -34,7 +34,7 @@ cargo +stable build --locked --workspace --release
 python3 scripts/check_release.py
 ```
 
-Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python Pillow；音频验收还需要 PulseAudio 与 ALSA pulse 插件。按 [README](../README.md#验证) 执行四套脚本，保留日志、断言和人工截图审核记录。虚拟 PCM 不代表物理设备验收。
+Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python Pillow；音频验收还需要 PulseAudio 与 ALSA pulse 插件。按 [README](../README.md#验证) 执行对应的五套脚本，保留日志、断言和人工截图审核记录。虚拟 PCM 不代表物理设备验收。
 
 ## 发布产物安装与升级
 
@@ -52,13 +52,14 @@ Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python 
 cargo run --locked -p dual-relay --release -- 127.0.0.1:4100
 ```
 
-默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。独立网络客户端 worker 已通过真实 TCP 测试；Macroquad 窗口尚未接入 Relay。详见 [客户端规范](NET_CLIENT.md) 与 [Relay 传输规范](RELAY.md)。
+默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。独立网络客户端 worker 已通过真实 TCP 测试，Macroquad 窗口已接入 Relay，并通过本机双窗口连接、移动和退出 smoke。启动两个游戏进程，分别按 5 进入联机；DUAL_RELAY_ADDR 默认为 127.0.0.1:4100。详见 [客户端规范](NET_CLIENT.md) 与 [Relay 传输规范](RELAY.md)。
 
 复跑 TCP 验收：
 
 ```bash
 cargo test --locked -p dual-relay
 cargo test --locked -p dual-net-client
+bash scripts/smoke-online-x11.sh /tmp/dual-online-smoke
 ```
 
 OCI 镜像当前不适用。未来公网服务及镜像须独立验收 TLS、鉴权、健康检查、日志、镜像 digest、签名验证和回滚方法；不得将本机原型公开部署。

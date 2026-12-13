@@ -24,6 +24,8 @@ pub(super) struct HudState<'a> {
     pub(super) round_countdown: Option<u8>,
     pub(super) tactical_openings: [bool; 2],
     pub(super) combat_feedback: &'a CombatFeedback,
+    pub(super) online_status: Option<&'a str>,
+    pub(super) online_can_reset: bool,
 }
 
 /// Renders a frame snapshot without changing simulation state.
@@ -240,12 +242,16 @@ fn draw_hud(snapshot: &FrameSnapshot, viewport: Viewport, hud: HudState<'_>) {
         viewport.logical_size(20.0),
         WHITE,
     );
-    let controls = match hud.game_mode {
-        GameMode::Demo => "DEMO: AI vs AI  |  TAB modes  1-3 vs AI  4 local duel",
-        GameMode::VersusAi => {
-            "WASD / arrows move | mouse aim | Z / click shortbow | X / right click longbow"
+    let controls = if hud.online_status.is_some() {
+        "WASD / arrows move | mouse aim | Z / click shortbow | X / right click longbow"
+    } else {
+        match hud.game_mode {
+            GameMode::Demo => "DEMO: AI vs AI  |  TAB modes  1-3 vs AI  4 local duel  5 online",
+            GameMode::VersusAi => {
+                "WASD / arrows move | mouse aim | Z / click shortbow | X / right click longbow"
+            }
+            GameMode::LocalTwoPlayer => "P1: WASD / arrows, mouse, Z-X | P2: IJKL, TFGH aim, B-V",
         }
-        GameMode::LocalTwoPlayer => "P1: WASD / arrows, mouse, Z-X | P2: IJKL, TFGH aim, B-V",
     };
     draw_text(
         controls,
@@ -254,29 +260,46 @@ fn draw_hud(snapshot: &FrameSnapshot, viewport: Viewport, hud: HudState<'_>) {
         viewport.logical_size(15.0),
         Color::from_rgba(224, 224, 224, 220),
     );
-    mode_menu::draw_open_button(viewport);
-    draw_menu_button(
-        viewport,
-        WorldVec2::new(1180.0, 44.0),
-        152.0,
-        40.0,
-        "SETTINGS",
-    );
-    draw_text(
-        format!(
-            "{}  |  {}  |  C arena  P pause  R reset",
-            hud.mode_label,
-            if hud.arena == ArenaKind::CentralCover {
-                "CENTRAL COVER"
-            } else {
-                "OPEN"
-            }
-        ),
-        viewport.left + viewport.logical_size(24.0),
-        viewport.top + viewport.logical_size(80.0),
-        viewport.logical_size(14.0),
-        Color::from_rgba(232, 192, 96, 255),
-    );
+    if let Some(status) = hud.online_status {
+        draw_menu_button(
+            viewport,
+            WorldVec2::new(1180.0, 44.0),
+            152.0,
+            40.0,
+            "LEAVE / ESC",
+        );
+        draw_text(
+            status,
+            viewport.left + viewport.logical_size(24.0),
+            viewport.top + viewport.logical_size(80.0),
+            viewport.logical_size(14.0),
+            GOLD,
+        );
+    } else {
+        mode_menu::draw_open_button(viewport);
+        draw_menu_button(
+            viewport,
+            WorldVec2::new(1180.0, 44.0),
+            152.0,
+            40.0,
+            "SETTINGS",
+        );
+        draw_text(
+            format!(
+                "{}  |  {}  |  C arena  P pause  R reset",
+                hud.mode_label,
+                if hud.arena == ArenaKind::CentralCover {
+                    "CENTRAL COVER"
+                } else {
+                    "OPEN"
+                }
+            ),
+            viewport.left + viewport.logical_size(24.0),
+            viewport.top + viewport.logical_size(80.0),
+            viewport.logical_size(14.0),
+            Color::from_rgba(232, 192, 96, 255),
+        );
+    }
     if let Some(result) = snapshot.round_result.filter(|_| result_visible) {
         draw_rectangle(
             viewport.left,
@@ -308,7 +331,15 @@ fn draw_hud(snapshot: &FrameSnapshot, viewport: Viewport, hud: HudState<'_>) {
             WHITE,
         );
         if hud.game_mode != GameMode::Demo && !hud.paused {
-            let completed = if result.match_complete() {
+            let completed = if hud.online_status.is_some() {
+                if !hud.online_can_reset {
+                    "WAITING FOR OTHER PLAYER"
+                } else if result.match_complete() {
+                    "MATCH COMPLETE - BOTH PLAYERS PRESS R"
+                } else {
+                    "BOTH PLAYERS PRESS R FOR NEXT ROUND"
+                }
+            } else if result.match_complete() {
                 "MATCH COMPLETE - PRESS R TO PLAY AGAIN"
             } else {
                 "PRESS R TO START THE NEXT ROUND"
