@@ -19,7 +19,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         self.assertEqual(validate(
             self.packages, self.locked,
             self.changelog + "\n## [0.1.0-preview.1] - 2026-12-13\n", "0.1.0-preview.1"
-        ), "0.1.0")
+        ), "0.1.0-preview.1")
 
     def test_mixed_versions_rejected(self):
         self.packages["dual-sim"] = "0.2.0"
