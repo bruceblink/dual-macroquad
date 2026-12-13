@@ -2,7 +2,7 @@
 # Linux X11 smoke test for concurrent local input and focus transitions.
 # Requires Xvfb, xauth, xdotool, xmessage, Mesa GL and Python 3 + Pillow.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ $# -eq 0 ]]; then
     set -- "$(mktemp -d -t dual-input-smoke.XXXXXX)"
 fi
@@ -10,14 +10,14 @@ export LIBGL_ALWAYS_SOFTWARE=1
 if [[ "$1" != "--inside-xvfb" ]]; then
     out="$(realpath -m "$1")"
     mkdir -p "$out"
-    cd "$root/rust"
+    cd "$root"
     cargo build --locked -p dual-client --release
     exec xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
-        bash "$root/rust/scripts/smoke-input-x11.sh" --inside-xvfb "$out"
+        bash "$root/scripts/smoke-input-x11.sh" --inside-xvfb "$out"
 fi
 
 out="$2"
-"$root/rust/target/release/dual-client" >"$out/client.log" 2>&1 &
+"$root/target/release/dual-client" >"$out/client.log" 2>&1 &
 pid=$!
 probe=""
 cleanup() {

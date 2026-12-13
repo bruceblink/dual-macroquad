@@ -3,14 +3,14 @@
 # Requires xvfb, xauth, xdotool, Mesa GL, Python 3 + Pillow, pulseaudio,
 # pulseaudio-utils and libasound2-plugins. Inspect screenshots after running.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ $# -eq 0 ]]; then
     set -- "$(mktemp -d -t dual-feedback-smoke.XXXXXX)"
 fi
 if [[ "$1" != "--inside-xvfb" ]]; then
     out="$(realpath -m "$1")"
     mkdir -p "$out"
-    cd "$root/rust"
+    cd "$root"
     cargo build --locked -p dual-client --release
     runtime="$(mktemp -d -t dual-pulse.XXXXXX)"
     export XDG_RUNTIME_DIR="$runtime"
@@ -36,7 +36,7 @@ ctl.!default {
 ALSA
     export ALSA_CONFIG_PATH="$out/asound.conf"
     xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
-        bash "$root/rust/scripts/smoke-feedback-x11.sh" --inside-xvfb "$out"
+        bash "$root/scripts/smoke-feedback-x11.sh" --inside-xvfb "$out"
     /usr/bin/python3 - "$out" <<'PY'
 import array
 import math
@@ -63,7 +63,7 @@ PY
 fi
 
 out="$2"
-"$root/rust/target/release/dual-client" > "$out/client.log" 2>&1 &
+"$root/target/release/dual-client" > "$out/client.log" 2>&1 &
 pid=$!
 rec=""
 cleanup() {

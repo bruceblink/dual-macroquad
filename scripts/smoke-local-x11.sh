@@ -2,7 +2,7 @@
 # Manual visual smoke test of the actual Linux Macroquad window under Xvfb.
 # Requires cargo, Xvfb, xauth, xdotool, Python 3 + Pillow (ImageGrab), and Mesa GL.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 export LIBGL_ALWAYS_SOFTWARE=1
 if [[ $# -eq 0 ]]; then
@@ -11,13 +11,13 @@ fi
 if [[ "$1" != "--inside-xvfb" ]]; then
     out="$(realpath -m "$1")"
     mkdir -p "$out"
-    cd "$root/rust"
+    cd "$root"
     cargo build --locked -p dual-client --release
     exec xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX' \
-        bash "$root/rust/scripts/smoke-local-x11.sh" --inside-xvfb "$out"
+        bash "$root/scripts/smoke-local-x11.sh" --inside-xvfb "$out"
 fi
 out="$2"
-client="$root/rust/target/release/dual-client"
+client="$root/target/release/dual-client"
 pid=""
 cleanup() {
     if [[ -n "$pid" ]]; then
