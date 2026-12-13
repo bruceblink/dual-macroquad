@@ -17,7 +17,7 @@
 
 ## 当前发布状态
 
-截至 2026-12-13，四个 workspace crate 的版本为 `0.1.0-preview.1`。本版本作为开发预览发布；仅覆盖 Linux CI 和源码构建，不宣称真实联机、macOS/Windows 安装包或稳定支持。M4-3 本机回环 Tokio Relay 已完成，但客户端联机适配和公网联机仍未完成。发布治理不替代功能阶段验收。
+截至 2026-12-13，四个 workspace crate 的版本为 `0.1.0-preview.1`。本版本作为开发预览发布；仅覆盖 Linux CI 和源码构建，不宣称真实联机、macOS/Windows 安装包或稳定支持。M4-3 本机回环 Tokio Relay 和 M4-4A 有界 V1 网络客户端工作线程已完成；Macroquad 客户端接入、公网联机和真实双客户端对战仍未完成。发布治理不替代功能阶段验收。
 
 - [变更记录](../CHANGELOG.md) 使用 Unreleased 记录尚未发行的变更。
 - [构建与部署手册](DEPLOYMENT.md) 说明当前可构建目标及尚未验收的平台。
