@@ -64,7 +64,7 @@ bash scripts/smoke-feedback-x11.sh /tmp/dual-feedback-smoke
 
 ## 版本与发行
 
-当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前仅提供源码构建路径，不承诺已经验收的 macOS、Windows 安装包或容器镜像。
+当前为 `0.1.0-preview.1` 开发预览版。它只承诺 Linux 源码构建和仓库 CI 覆盖范围，不承诺 macOS、Windows 安装包、在线对战或容器镜像。正式发行仍以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。
 
 - [变更记录](CHANGELOG.md)
 - [构建与部署手册](docs/DEPLOYMENT.md)
