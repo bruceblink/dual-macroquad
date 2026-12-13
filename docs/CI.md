@@ -8,7 +8,7 @@
 
 ## 执行优化
 
-- 合并两个环境准备步骤，复用预装 stable、Rustfmt、Clippy 与原生音频依赖。缺少时才安装；APT 先使用当前索引安装缺失包，失败才刷新并重试。
+- 合并两个环境准备步骤，复用预装 stable、Rustfmt、Clippy 与原生音频依赖。缺少时才安装；仅缺少原生依赖时刷新 APT 索引，然后执行一次安装；依赖齐全时不调用 APT。
 - 显式统一 stable 工具链，记录实际版本。单一 job 内继续复用 Cargo 构建目录。关闭 checkout 凭证持久化；10 分钟 job 超时限制失控执行。
 - 同一 ref 的旧运行继续取消。不引入额外平台矩阵、常驻任务或缓存上传；当前运行较短，尚无缓存净收益证据。
 
@@ -21,3 +21,5 @@
 ## 优化基线与测量
 
 2026-12-13，合并后主线 CI [49100815360](https://github.com/bruceblink/dual-macroquad/actions/runs/49100815360)（job 151038274177）实测总耗时 61 秒。原生依赖安装 7 秒，Rust 工具链安装 1 秒，Clippy 12 秒，测试 18 秒，Release 构建 17 秒。该 runner 的 pkg-config 与 stable 已预装，libasound2-dev 缺失，因此必须补装 ALSA 开发包。优化后仍须记录实际运行时间，不能保证每次节省相同时间。当前优化优先减少不必要的整次 CI 触发，而非取消编译/测试门禁。
+
+初版优化的 PR CI [49101591885](https://github.com/bruceblink/dual-macroquad/actions/runs/49101591885) 用时 58 秒（准备 11 秒），合并后 CI [49101927553](https://github.com/bruceblink/dual-macroquad/actions/runs/49101927553) 用时 67 秒（准备 12 秒），均通过。两次运行均因预装 APT 索引指向过期的 libasound2-dev 版本而遇到 404，刷新索引后才安装成功。故取消先尝试旧索引的路径，改为缺包时先刷新再安装。三个不同 Runner/运行的耗时不能证明持续编译提速；主要收益是按路径避免不必要的 Job。此修订与 M4-4B 功能一并验收，以免为单独的准备脚本修订新增两次 CI。

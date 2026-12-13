@@ -8,6 +8,7 @@ rust-version.workspace = true
 
 [dependencies]
 dual-protocol = { path = "../dual-protocol" }
+dual-net-client = { path = "../dual-net-client" }
 dual-sim = { path = "../dual-sim" }
 dual-session = { path = "../dual-session" }
 macroquad = "0.4.16"

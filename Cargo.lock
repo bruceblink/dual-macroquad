@@ -184,6 +184,7 @@ dependencies = [
 name = "dual-client"
 version = "0.1.0"
 dependencies = [
+ "dual-net-client",
  "dual-protocol",
  "dual-session",
  "dual-sim",

@@ -2,7 +2,8 @@
 
 Status: V1 wire codec, bounded input pairing, full rule-state digest and
 Relay connection state machine and bounded loopback Tokio TCP transport implemented.
-The Macroquad online client remains pending. This protocol is independent of Java.
+M4-4B integrates the Macroquad online client and verifies basic dual-window
+movement and disconnect on loopback. This protocol is independent of Java.
 
 ## Scope
 
@@ -177,8 +178,9 @@ M4-2B implements and tests the connection-state machine, including real rule
 sessions exercised through in-memory encoded messages. M4-3 implements loopback TCP transport and real rule-session socket tests.
 M4-4A implements the independent [V1 network client worker](NET_CLIENT.md)
 and verifies real dual-worker TCP play, including confirmation and reset.
-Next: M4-4B Macroquad integration, then M4-5 actual game-client acceptance. No online feature
-is complete before these gates pass.
+M4-4B integrates the worker into the actual Macroquad runtime and validates
+basic dual-window operation. Next: M4-5 full graphical match and lifecycle
+acceptance. Public networking and cross-platform determinism remain separate gates.
 
 ## Wire revision before first implementation
 

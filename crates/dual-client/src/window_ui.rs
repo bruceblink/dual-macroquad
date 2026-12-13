@@ -66,6 +66,8 @@ pub(super) fn command(state: UiState, input: &PhysicalFrame) -> Option<Command> 
                 Some(Command::OpenSettings)
             } else if pressed(KeyCode::Tab) || mode_menu::open_button_hit(click) {
                 Some(Command::OpenModes)
+            } else if pressed(KeyCode::Key5) {
+                Some(Command::ConnectOnline)
             } else if pressed(KeyCode::P) {
                 Some(Command::TogglePause)
             } else if !state.paused {
@@ -112,6 +114,41 @@ mod tests {
         assert_eq!(
             command(state, &input),
             Some(Command::Mode(MenuAction::Cancel))
+        );
+    }
+
+    #[test]
+    fn online_entry_is_explicit_and_respects_modal_settings() {
+        let input = PhysicalFrame::test_input(&[KeyCode::Key5], None);
+        assert_eq!(
+            command(
+                UiState {
+                    paused: false,
+                    overlay: Overlay::None
+                },
+                &input
+            ),
+            Some(Command::ConnectOnline)
+        );
+        assert_eq!(
+            command(
+                UiState {
+                    paused: false,
+                    overlay: Overlay::Modes(ModeMenu::new(MatchSelection::default()))
+                },
+                &input
+            ),
+            Some(Command::Mode(MenuAction::ConnectOnline))
+        );
+        assert_eq!(
+            command(
+                UiState {
+                    paused: false,
+                    overlay: Overlay::Settings
+                },
+                &input
+            ),
+            None
         );
     }
 

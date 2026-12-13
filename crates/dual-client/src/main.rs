@@ -9,6 +9,7 @@ mod hud;
 mod local_input;
 mod match_flow;
 mod mode_menu;
+mod online_runtime;
 mod renderer;
 mod runtime;
 mod settings;
@@ -17,7 +18,9 @@ mod window_ui;
 
 use audio_feedback::AudioFeedback;
 use local_input::WindowInputEvents;
-use runtime::{ClientRuntime, RuntimeFrame};
+use mode_menu::MenuAction;
+use online_runtime::OnlineRuntime;
+use runtime::{ClientRuntime, Command, RuntimeFrame};
 use viewport::Viewport;
 
 fn window_conf() -> Conf {
@@ -36,6 +39,7 @@ fn window_conf() -> Conf {
 async fn main() {
     let audio = AudioFeedback::start();
     let mut runtime = ClientRuntime::default();
+    let mut online: Option<OnlineRuntime> = None;
     let mut window_input = WindowInputEvents::default();
     let subscriber = macroquad::input::utils::register_input_subscriber();
 
@@ -47,24 +51,45 @@ async fn main() {
         let focus_lost = window_input.take_lost_focus();
         let focused = window_input.focused();
         let input = window_input.frame(viewport);
-        let command = if focused && !focus_lost {
-            window_ui::command(runtime.ui_state(), &input)
+        let mut audio_port = audio.as_ref();
+        if let Some(active) = &mut online {
+            if active.advance(seconds, focused, focus_lost, input, &mut audio_port) {
+                online = None;
+            }
         } else {
-            None
-        };
-        runtime.advance(
-            RuntimeFrame {
-                seconds,
-                focused,
-                focus_lost,
+            let command = if focused && !focus_lost {
+                window_ui::command(runtime.ui_state(), &input)
+            } else {
+                None
+            };
+            if matches!(
                 command,
-                input,
-            },
-            &mut audio.as_ref(),
-        );
+                Some(Command::ConnectOnline | Command::Mode(MenuAction::ConnectOnline))
+            ) {
+                let settings = runtime.suspend_for_online(&mut audio_port);
+                let endpoint = std::env::var("DUAL_RELAY_ADDR")
+                    .unwrap_or_else(|_| "127.0.0.1:4100".to_owned());
+                online = Some(OnlineRuntime::connect(endpoint, settings));
+            } else {
+                runtime.advance(
+                    RuntimeFrame {
+                        seconds,
+                        focused,
+                        focus_lost,
+                        command,
+                        input,
+                    },
+                    &mut audio_port,
+                );
+            }
+        }
         clear_background(Color::from_rgba(24, 28, 36, 255));
-        let view = runtime.view();
-        renderer::draw_snapshot(&view.snapshot, view.effects, viewport, view.hud);
+        if let Some(active) = &mut online {
+            active.draw(viewport);
+        } else {
+            let view = runtime.view();
+            renderer::draw_snapshot(&view.snapshot, view.effects, viewport, view.hud);
+        }
         next_frame().await;
     }
 }

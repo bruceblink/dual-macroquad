@@ -52,6 +52,7 @@ pub(super) enum Command {
         toggle_arena: bool,
     },
     RestartRound,
+    ConnectOnline,
 }
 
 pub(super) struct RuntimeFrame {
@@ -139,6 +140,19 @@ impl ClientRuntime {
         }
     }
 
+    /// Suspend the preserved local match while the separate online runtime owns
+    /// the window. Leaving online restores this state; no hidden local ticks.
+    pub(super) fn suspend_for_online(&mut self, audio: &mut impl RuntimeAudio) -> AudioSettings {
+        self.overlay = Overlay::None;
+        if self.session.selection().choice.mode() != GameMode::Demo {
+            self.paused = true;
+        }
+        self.clock.reset();
+        self.local_input = LocalInput::default();
+        audio.clear();
+        self.audio_settings
+    }
+
     /// Commands are validated again at the runtime boundary, even if the adapter
     /// normally never emits an illegal command for the current modal state.
     /// Returns true only when a new round or match has actually been started.
@@ -152,7 +166,7 @@ impl ClientRuntime {
             },
             (Overlay::Modes(menu), Command::Mode(action)) => match menu.apply(action) {
                 MenuOutcome::Editing => {}
-                MenuOutcome::Cancel => self.overlay = Overlay::None,
+                MenuOutcome::Cancel | MenuOutcome::ConnectOnline => self.overlay = Overlay::None,
                 MenuOutcome::Start(selection) => {
                     self.session.start(selection);
                     self.overlay = Overlay::None;
@@ -330,6 +344,8 @@ impl ClientRuntime {
                 tactical_openings: [Side::One, Side::Two]
                     .map(|side| simulation.has_tactical_opening(side)),
                 combat_feedback: &self.combat_feedback,
+                online_status: None,
+                online_can_reset: false,
             },
         }
     }

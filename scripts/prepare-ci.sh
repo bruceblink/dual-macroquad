@@ -9,11 +9,10 @@ elif ! pkg-config --exists alsa; then
     missing+=(libasound2-dev)
 fi
 if (( ${#missing[@]} > 0 )); then
-    # Avoid an unconditional index refresh. Retry with fresh indexes on failure.
-    if ! sudo apt-get install -y --no-install-recommends "${missing[@]}"; then
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends "${missing[@]}"
-    fi
+    # Both initial optimized CI runs hit a stale ALSA package index (404).
+    # Refresh only when packages are missing, then install once.
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends "${missing[@]}"
 fi
 pkg-config --exists alsa
 
