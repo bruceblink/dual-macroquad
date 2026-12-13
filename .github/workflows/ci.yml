@@ -5,22 +5,39 @@ on:
     branches: [main]
     paths:
       - 'crates/**'
-      - 'fixtures/**'
-      - 'scripts/**'
+      - '!crates/**/*.md'
+      - 'fixtures/replay/**'
+      - '!fixtures/replay/**/*.md'
+      - 'fixtures/online/state_digest_v1.py'
+      - 'scripts/prepare-ci.sh'
+      - 'scripts/check_release.py'
+      - 'scripts/test_release_check.py'
+      - 'scripts/smoke-*-x11.sh'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - '.cargo/**'
       - 'CHANGELOG.md'
+      - 'rust-toolchain'
       - 'rust-toolchain.toml'
       - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened]
     paths:
       - 'crates/**'
-      - 'fixtures/**'
-      - 'scripts/**'
+      - '!crates/**/*.md'
+      - 'fixtures/replay/**'
+      - '!fixtures/replay/**/*.md'
+      - 'fixtures/online/state_digest_v1.py'
+      - 'scripts/prepare-ci.sh'
+      - 'scripts/check_release.py'
+      - 'scripts/test_release_check.py'
+      - 'scripts/smoke-*-x11.sh'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - '.cargo/**'
       - 'CHANGELOG.md'
+      - 'rust-toolchain'
       - 'rust-toolchain.toml'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
@@ -36,12 +53,15 @@ jobs:
   rust:
     name: Rust format, lint, test and release build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RUSTUP_TOOLCHAIN: stable
     steps:
       - uses: actions/checkout@v4
-      - name: Install native audio dependencies
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
-      - name: Install Rust toolchain
-        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+        with:
+          persist-credentials: false
+      - name: Prepare native dependencies and Rust toolchain
+        run: bash scripts/prepare-ci.sh
       - name: Check release metadata and regression tests
         run: |
           python3 scripts/check_release.py
@@ -55,6 +75,8 @@ jobs:
           python3 fixtures/online/state_digest_v1.py
           cargo +stable test --locked --workspace
       - name: Check smoke script syntax
-        run: for script in scripts/smoke-*-x11.sh; do bash -n "$script"; done
+        run: |
+          bash -n scripts/prepare-ci.sh
+          for script in scripts/smoke-*-x11.sh; do bash -n "$script"; done
       - name: Build native release
         run: cargo +stable build --locked --workspace --release
