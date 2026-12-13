@@ -29,17 +29,18 @@ cargo run --locked -p dual-client --release
 ## 项目结构
 
 - `crates/dual-client`：Macroquad 窗口、输入、比赛运行时、渲染与音频。
-- `crates/dual-sim`：不依赖窗口、音频或网络的确定性规则层。
+- `crates/dual-sim`：不依赖窗口、音频或网络的确定性规则层，提供完整规则状态 V1 摘要。
 - `crates/dual-session`：规则会话、成对输入、帧身份、终局与重置边界；本地客户端已接入。
 - `crates/dual-protocol`：历史固定帧协议，以及独立 V1 线上编解码、严格字段校验与有界输入配对。
 - `fixtures/replay`：冻结的历史回放数据；测试无需运行 Java。
 - `scripts`：Linux X11 虚拟窗口和虚拟 PCM 验收工具。
 - `docs`：开发路线、拆分来源和验收证据。
 
-`dual-session` 不依赖壁钟或网络；Rust + Tokio `dual-relay` 尚未建立。V1 协议和输入配对已实现，尚未实现摘要一致性、连接状态机、网络传输或真实联机。
+`dual-session` 不依赖壁钟或网络；Rust + Tokio `dual-relay` 尚未建立。V1 协议和输入配对已实现，完整规则状态 V1 摘要已实现；尚未实现 Relay 报告一致性校验、连接状态机、网络传输或真实联机。
 
 - [M3-3 会话契约](docs/SESSION.md)
 - [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)
+- [M4-2A 规则状态摘要规范](docs/STATE_DIGEST.md)
 
 ## 验证
 

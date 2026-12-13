@@ -37,3 +37,7 @@ M3-3 不改变历史 dual-protocol 编解码，也不声称跨平台浮点位级
 - 跨端状态一致性证据与分歧检测；浮点快照相等仅在已验证环境内成立。
 
 [开发路线](ROADMAP.md) · [验收记录](acceptance/macroquad/2026-12-13-m33.md)
+
+## V1 规则状态摘要
+
+Session::state_digest_v1 提供完整规则状态的非加密摘要。该接口不修改规则，不属于每帧强制调用；网络适配器在成功推进后显式读取。线上会话身份和 generation 独立校验。详见 [摘要规范](STATE_DIGEST.md)。

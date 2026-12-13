@@ -9,6 +9,7 @@
 use dual_protocol::{RoundResult, WinnerSide};
 
 mod ai;
+mod state_digest;
 mod tactical;
 
 pub use ai::{AiController, AiDifficulty, AiPlan};

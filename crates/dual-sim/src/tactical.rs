@@ -43,6 +43,19 @@ pub(crate) struct TacticalEventRecorder {
 }
 
 impl TacticalEventRecorder {
+    /// Frozen V1 digest view of private tactical state, in canonical side order.
+    pub(crate) fn digest_sequences_v1(&self) -> [Option<(u64, bool)>; 2] {
+        let Self { pending } = self;
+        pending.map(|entry| {
+            entry.map(
+                |PendingSequence {
+                     pressure_frame,
+                     opening_recorded,
+                 }| (pressure_frame, opening_recorded),
+            )
+        })
+    }
+
     /// Replaces the attacking player's pending chain after every confirmed shortbow hit.
     pub(crate) fn record_pressure(&mut self, attacker: Side, frame: u64) -> TacticalEvent {
         self.pending[attacker.index()] = Some(PendingSequence {

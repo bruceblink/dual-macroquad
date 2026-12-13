@@ -1,7 +1,7 @@
 # M4-1 Online Session Contract
 
 Status: version 1 wire codec and bounded input pairing implemented. The Relay,
-online client, digest algorithm and transport lifecycle still require implementation
+online client, report agreement and transport lifecycle still require implementation
 and acceptance. This is an independent protocol, not byte-compatible with Java.
 
 ## Scope
@@ -151,13 +151,14 @@ connection state machine.
 ## Determinism boundary and next work
 
 Canonical input and ordering are specified, not cross-architecture floating
-point equivalence. The digest algorithm and complete canonical state coverage
-(including hidden rule state) are not frozen in this slice. FRAME_REPORT and
-FRAME_RESULT reserve the u64 field but no production digest is yet generated.
-Before real online acceptance, freeze digest schema/algorithm and golden
-vectors; never treat the renderer snapshot alone as complete simulation state.
+point equivalence. M4-2A freezes the complete rule-state digest schema and
+algorithm in [STATE_DIGEST.md](STATE_DIGEST.md). Session::state_digest_v1
+produces the u64 for FRAME_REPORT and covers hidden simulation state.
+Compare the full FrameKey, digest and terminal flag; a renderer snapshot
+alone is not complete simulation state. Matching non-cryptographic digests
+are not proof of honest clients.
 
-Next: M4-2 digest and connection-state machine, including handshake, report
+Next: M4-2B connection-state machine, including handshake, report
 agreement, reset authorization and timeout/disconnect tests, then Tokio Relay
 transport, client adapter and real two-client acceptance. No online feature
 is complete before these gates pass.
