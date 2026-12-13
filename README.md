@@ -57,6 +57,14 @@ bash scripts/smoke-feedback-x11.sh /tmp/dual-feedback-smoke
 
 输入与 PCM 具有自动断言；窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
 
+## 版本与发行
+
+当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前仅提供源码构建路径，不承诺已经验收的 macOS、Windows 安装包或容器镜像。
+
+- [变更记录](CHANGELOG.md)
+- [构建与部署手册](docs/DEPLOYMENT.md)
+- [Release 规范与验收门禁](docs/RELEASE.md)
+
 ## 开发与来源
 
 - [独立项目开发计划](docs/ROADMAP.md)
