@@ -185,6 +185,7 @@ name = "dual-client"
 version = "0.1.0"
 dependencies = [
  "dual-protocol",
+ "dual-session",
  "dual-sim",
  "macroquad",
  "rodio",
@@ -193,6 +194,13 @@ dependencies = [
 [[package]]
 name = "dual-protocol"
 version = "0.1.0"
+
+[[package]]
+name = "dual-session"
+version = "0.1.0"
+dependencies = [
+ "dual-sim",
+]
 
 [[package]]
 name = "dual-sim"
