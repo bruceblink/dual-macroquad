@@ -91,6 +91,17 @@ bash scripts/smoke-online-x11.sh /tmp/dual-online-match --full-match
 
 输入、PCM 与双窗口联机 smoke 具有自动断言。完整联机模式校验双方终局帧、比分、状态摘要、重置授权、新会话身份和独立音频；脚本还需要 parec、pactl。窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
 
+## Linux 原生开发包
+
+M5-1 提供 Linux x86_64 原生开发包的构建与校验。它不是正式发行版。
+
+~~~bash
+python3 -B scripts/package_native.py build --revision HEAD --out /tmp/dual-native-dev
+python3 -B scripts/package_native.py verify /tmp/dual-native-dev
+~~~
+
+输出包含客户端和 Relay 二进制包、精确 Git 源码包及 SHA-256 清单。仅从已校验的开发包独立解包运行；具体 ABI、使用说明与边界见 [原生开发包契约](docs/PACKAGING.md)。不承诺旧版 Linux 或其他平台兼容性。
+
 ## 版本与发行
 
 当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前仅提供源码构建路径，不承诺已经验收的 macOS、Windows 安装包或容器镜像。

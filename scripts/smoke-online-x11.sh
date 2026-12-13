@@ -11,9 +11,18 @@ case "$mode" in
 esac
 if (( $# > 2 )); then exit 2; fi
 mkdir -p "$out"
-cd "$root"
-export CARGO_TARGET_DIR="$root/target"
-cargo build --locked --release -p dual-client -p dual-relay
+if [[ -n "${DUAL_SMOKE_BIN_DIR:-}" ]]; then
+    # Exercise extracted native package binaries without rebuilding or running
+    # from the source checkout. The caller verifies package integrity first.
+    bin_dir="$(realpath "$DUAL_SMOKE_BIN_DIR")"
+    test -x "$bin_dir/dual-client" && test -x "$bin_dir/dual-relay"
+    cd "$out"
+else
+    cd "$root"
+    export CARGO_TARGET_DIR="$root/target"
+    cargo build --locked --release -p dual-client -p dual-relay
+    bin_dir="$root/target/release"
+fi
 export LIBGL_ALWAYS_SOFTWARE=1
 pids=()
 recorders=()
@@ -42,7 +51,7 @@ wait_log() {
     printf 'Expected log %s in %s\n' "$pattern" "$file" >&2
     return 1
 }
-"$root/target/release/dual-relay" 127.0.0.1:0 >"$out/relay.log" 2>&1 &
+"$bin_dir/dual-relay" 127.0.0.1:0 >"$out/relay.log" 2>&1 &
 pids+=("$!")
 wait_log "$out/relay.log" 'listening on'
 export DUAL_RELAY_ADDR="$(sed -n 's/.*listening on \([^ ]*\).*/\1/p' "$out/relay.log")"
@@ -84,15 +93,15 @@ ctl.!default {
 ALSA
     done
     DISPLAY="$d1" ALSA_CONFIG_PATH="$out/one.asound.conf" PULSE_SINK=dual_one \
-        "$root/target/release/dual-client" >"$out/one.log" 2>&1 &
+        "$bin_dir/dual-client" >"$out/one.log" 2>&1 &
     pids+=("$!")
     DISPLAY="$d2" ALSA_CONFIG_PATH="$out/two.asound.conf" PULSE_SINK=dual_two \
-        "$root/target/release/dual-client" >"$out/two.log" 2>&1 &
+        "$bin_dir/dual-client" >"$out/two.log" 2>&1 &
     pids+=("$!")
 else
-    DISPLAY="$d1" "$root/target/release/dual-client" >"$out/one.log" 2>&1 &
+    DISPLAY="$d1" "$bin_dir/dual-client" >"$out/one.log" 2>&1 &
     pids+=("$!")
-    DISPLAY="$d2" "$root/target/release/dual-client" >"$out/two.log" 2>&1 &
+    DISPLAY="$d2" "$bin_dir/dual-client" >"$out/two.log" 2>&1 &
     pids+=("$!")
 fi
 one="$(DISPLAY="$d1" timeout 12 xdotool search --sync --onlyvisible --name '^Dual$' | head -n1)"

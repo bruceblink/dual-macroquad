@@ -12,6 +12,10 @@ on:
       - 'scripts/prepare-ci.sh'
       - 'scripts/check_release.py'
       - 'scripts/test_release_check.py'
+      - 'scripts/package_native.py'
+      - 'scripts/test_native_package.py'
+      - 'docs/NATIVE_RUN.md'
+      - 'LICENSE'
       - 'scripts/smoke-*-x11.sh'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -32,6 +36,10 @@ on:
       - 'scripts/prepare-ci.sh'
       - 'scripts/check_release.py'
       - 'scripts/test_release_check.py'
+      - 'scripts/package_native.py'
+      - 'scripts/test_native_package.py'
+      - 'docs/NATIVE_RUN.md'
+      - 'LICENSE'
       - 'scripts/smoke-*-x11.sh'
       - 'Cargo.toml'
       - 'Cargo.lock'
@@ -66,6 +74,7 @@ jobs:
         run: |
           python3 scripts/check_release.py
           python3 -B scripts/test_release_check.py
+          python3 -B scripts/test_native_package.py
       - name: Check formatting
         run: cargo +stable fmt --all -- --check
       - name: Strict Clippy
