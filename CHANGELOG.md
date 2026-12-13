@@ -1,19 +1,23 @@
 # Changelog — Dual (Rust + Macroquad)
 
-本文件仅记录独立 Rust 项目的变更。遵循 [Release 规范](docs/RELEASE.md)。只有正式发行才构成已发布版本；版本准备 PR 可预先写入版本条目，但须在 GitHub Release 验收后才对外宣称发布完成。
+本文件仅记录独立 Rust 项目的变更。遵循 [Release 规范](docs/RELEASE.md)。正式发行或开发预览的状态，以对应 GitHub Release 为准。
 
 ## [Unreleased]
 
+后续变更记录在此处。
+
+## [0.1.0-preview.1] - 2026-12-13
+
+这是首个开发预览版。它用于验证 Linux 构建、确定性规则、协议编解码和本地游戏流程。它不是稳定版本，不提供在线对战、安装包或跨平台支持承诺。
+
 ### Added
 
-- 从历史 Java + Processing 项目独立提取 Rust + Macroquad workspace，包含 dual-client、dual-sim、dual-protocol。
+- 从历史 Java + Processing 项目独立提取 Rust + Macroquad workspace，包含 dual-client、dual-sim、dual-protocol 和 dual-session。
 - 本地双人、三档人机、AI 演示、开放及中央掩体场地、比赛结算与再战、暂停和音量设置。
 - 确定性规则、冻结回放、固定帧协议编解码及 Linux X11/虚拟 PCM 回归脚本。
-- 新仓库独立 Rust CI、构建与部署手册、Release 门禁和版本一致性检查。
-- 独立 dual-session crate：成对输入、帧身份、终局保护、显式重置和成功帧结果。
 - M4-1 联机会话契约及实现：V1 长度限定编解码、固定字节向量、双方侧分配、规范化输入、有界配对及显式帧提交。
-
 - M4-2A 完整规则状态 V1 摘要：冻结规范、独立参考向量、隐藏状态敏感性及同环境双会话逐帧报告测试。
+- 新仓库独立 Rust CI、构建与部署手册、Release 门禁和版本一致性检查。
 
 ### Changed
 
@@ -24,7 +28,7 @@
 ### Known limitations
 
 - Relay 报告一致性校验、连接状态机、Rust + Tokio Relay 与真实联机对战尚未完成；跨平台浮点位级一致性尚未验证。
-- macOS/Windows 实机、物理音频、人工三档 AI、真实拦截/打断窗口时序仍待验收。
-- 目前没有已发行的安装包或容器镜像。四个 crate 的 0.1.0 为开发版本，不是已发行版本。
+- macOS、Windows 实机、物理音频、人工三档 AI、真实拦截/打断窗口时序仍待验收。
+- 本预览只提供源码构建路径，没有已验收的安装包、容器镜像或在线服务。
 
 [开发路线与验收边界](docs/ROADMAP.md) · [拆分来源](docs/EXTRACTION.md)
