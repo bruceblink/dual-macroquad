@@ -38,7 +38,7 @@ Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python 
 
 ## 发布产物安装与升级
 
-目前无正式 Release；以下为未来发行的验收与操作约定。
+当前仅有 `0.1.0-preview.1` 开发预览。它没有安装包或平台签名，使用者应从对应 Tag 源码构建。以下发行产物步骤仍是未来版本的验收与操作约定。
 
 从 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 选择实际验收过的 OS 和架构。依据 [Release 规范](RELEASE.md) 核验签名、SHA-256、Tag 对应提交与来源，再解包到独立版本目录，按该版本 Release notes 启动。不得使用未经签名或不匹配的产物；不得通过关闭系统安全机制绕过签名失败。
 
