@@ -52,7 +52,7 @@ Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python 
 cargo run --locked -p dual-relay --release -- 127.0.0.1:4100
 ```
 
-默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。独立网络客户端 worker 已通过真实 TCP 测试，Macroquad 窗口已接入 Relay，并通过本机双窗口连接、移动和退出 smoke。启动两个游戏进程，分别按 5 进入联机；DUAL_RELAY_ADDR 默认为 127.0.0.1:4100。详见 [客户端规范](NET_CLIENT.md) 与 [Relay 传输规范](RELAY.md)。
+默认回环端口为 4100；可指定其他回环端口，0 由系统分配。启动时输出实际监听地址，Ctrl+C 退出。当前仅接受单场双连接，无 TLS、用户认证或公网部署能力，非回环监听将被拒绝。独立网络客户端 worker 已通过真实 TCP 测试，Macroquad 窗口已接入 Relay，并通过本机双窗口完整比赛、双方授权重置、再战、独立虚拟 PCM、超时及重新连接 smoke。启动两个游戏进程，分别按 5 进入联机；DUAL_RELAY_ADDR 默认为 127.0.0.1:4100。详见 [客户端规范](NET_CLIENT.md) 与 [Relay 传输规范](RELAY.md)。
 
 复跑 TCP 验收：
 
@@ -60,6 +60,9 @@ cargo run --locked -p dual-relay --release -- 127.0.0.1:4100
 cargo test --locked -p dual-relay
 cargo test --locked -p dual-net-client
 bash scripts/smoke-online-x11.sh /tmp/dual-online-smoke
+bash scripts/smoke-online-x11.sh /tmp/dual-online-match --full-match
 ```
+
+完整比赛验收使用两个独立 Xvfb display、同一回环 Relay 和两个独立 PulseAudio null sink；需要 parec、pactl 和 ALSA pulse 插件。它不是实体显示器、物理音频或跨平台验收。
 
 OCI 镜像当前不适用。未来公网服务及镜像须独立验收 TLS、鉴权、健康检查、日志、镜像 digest、签名验证和回滚方法；不得将本机原型公开部署。

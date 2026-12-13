@@ -66,12 +66,13 @@ this local prototype. A host that never requests reset cannot keep the
 terminal idle indefinitely. A closed pair releases all owned state before
 the next pair is admitted.
 
-## Next stage
+## Graphical acceptance and remaining boundaries
 
 M4-4A implements the bounded [network client worker](NET_CLIENT.md) and
 verifies real dual-worker TCP matches. M4-4B integrates it into the actual
 Macroquad client and verifies basic real dual-window operation. M4-5 verifies
-complete graphical matches and bilateral lifecycle transitions. LAN/public exposure,
+complete local three-round graphical matches, bilateral lifecycle transitions,
+virtual PCM, pairing timeout and fresh-session reconnection. LAN/public exposure,
 multi-match concurrency, encrypted transport, identity/authentication,
 anti-cheat, resource limits under hostile traffic and cross-platform
 floating-point determinism remain separate gates.

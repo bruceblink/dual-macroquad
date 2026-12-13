@@ -104,5 +104,8 @@ and an authorized rematch against the real Relay. They also use a deliberately
 invalid server to verify no premature confirmed view, identity and own-echo
 checks, digest and round-result rejection, invalid reset rejection, malformed
 framing, idle disconnect, and bounded cancellation. M4-4B verifies real Macroquad dual-window connection, assigned-side movement,
-closure and local-mode restoration; M4-5 still requires a complete graphical
-match including terminal reports, bilateral reset and rematch.
+closure and local-mode restoration. M4-5 additionally verifies three terminal
+reports, bilateral reset and rematch, independent virtual PCM, pairing timeout,
+and fresh-session reconnection using two actual Release GUI processes on Linux
+X11. Public networking and cross-architecture equivalence remain unverified.
+See [M4-5 acceptance](acceptance/macroquad/2026-12-13-m45.md).

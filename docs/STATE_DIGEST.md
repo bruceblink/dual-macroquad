@@ -106,4 +106,6 @@ A negative test demonstrates changed rule input produces unequal reports.
 M4-2B now compares actual rule reports in the transport-independent
 ConnectionSession coordinator and tests timeout/disconnect. M4-3 additionally
 verifies equal and divergent rule-state reports over actual loopback TCP.
-Cross-architecture digest equivalence and real game-client networking remain unverified.
+M4-5 verifies matching terminal and reset digests from two actual Macroquad
+Release GUI processes over loopback TCP in Linux X11. Cross-architecture digest
+equivalence and public-network behavior remain unverified.
