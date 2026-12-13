@@ -104,5 +104,6 @@ The integration test compares digest and encoded frame reports for two
 independent same-environment rule instances through three rounds and rematch.
 A negative test demonstrates changed rule input produces unequal reports.
 M4-2B now compares actual rule reports in the transport-independent
-ConnectionSession coordinator and tests timeout/disconnect. No real network
-or cross-architecture digest equivalence has been established.
+ConnectionSession coordinator and tests timeout/disconnect. M4-3 additionally
+verifies equal and divergent rule-state reports over actual loopback TCP.
+Cross-architecture digest equivalence and real game-client networking remain unverified.
