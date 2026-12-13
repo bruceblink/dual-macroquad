@@ -102,6 +102,8 @@ python3 -B scripts/package_native.py verify /tmp/dual-native-dev
 
 输出包含客户端和 Relay 二进制包、精确 Git 源码包及 SHA-256 清单。仅从已校验的开发包独立解包运行；具体 ABI、使用说明与边界见 [原生开发包契约](docs/PACKAGING.md)。不承诺旧版 Linux 或其他平台兼容性。
 
+M5-2A 新增 [Linux ABI 与第三方源码审计](docs/NATIVE_AUDIT.md)，对可信开发包重新核验 ELF 符号上限与锁定源码；当前 GLIBC 2.35 候选上限未通过。
+
 ## 版本与发行
 
 当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前仅提供源码构建路径，不承诺已经验收的 macOS、Windows 安装包或容器镜像。
