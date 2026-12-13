@@ -2,7 +2,7 @@
 
 ## 范围
 
-当前只实现 Linux x86_64 GNU ABI 原生开发包。脚本从明确的 Git 提交构建，不创建正式 Tag、签名、GitHub Release、系统级安装程序或容器镜像。所有包标记为 development、publication_authorized=false、license_audit=pending。预发行和正式发行必须通过 RELEASE.md 中的独立门禁。其他架构、macOS App bundle、Windows 安装包和旧版 Linux 兼容性均需后续实现和实机验收。
+当前只实现 Linux x86_64 GNU ABI 原生开发包。脚本从明确的 Git 提交构建，不创建正式 Tag、签名、GitHub Release、系统级安装程序或容器镜像。所有包标记为 development、publication_authorized=false、license_audit=pending。预发行和正式发行必须通过 RELEASE.md 中的独立门禁。M5-2B 已验证 Ubuntu 22.04 x86_64 用户态基线，其他 Linux 发行版、独立内核、其他架构、macOS App bundle 和 Windows 安装包仍需专项验收。
 
 ## 构建与校验
 
@@ -40,4 +40,4 @@ DUAL_SMOKE_BIN_DIR=/absolute/path/to/extracted-bundle/bin \
 
 ## M5-2A 审计与后续
 
-[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。候选 GLIBC 2.35 上限失败；M5-2B 选择明确旧构建基线并验证独立目标系统，补齐许可证与对应源码审查，随后建立 macOS 与 Windows 原生包契约及专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。
+[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。默认新宿主包曾不满足 GLIBC 2.35 上限；M5-2B 提供 [隔离构建和独立用户态运行](LINUX_BASELINE.md)，使用三个明确路径参数及 --offline，构建元数据增加 builder_baseline，实际旧环境包和双窗口验收通过。M5-2C 补齐许可证与对应源码审查，随后建立 macOS 与 Windows 原生包契约及专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。

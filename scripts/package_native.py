@@ -210,7 +210,7 @@ def binary_abi(path):
     return {"needed": needed, "glibc_symbols": glibc}
 
 
-def build(revision, out, offline=False):
+def build(revision, out, offline=False, baseline=None):
     out = Path(out).absolute()
     if out.exists() or out.is_symlink():
         raise ValueError("output directory must not already exist")
@@ -230,14 +230,30 @@ def build(revision, out, offline=False):
         # Build only the selected committed bytes, never the dirty worktree.
         with tarfile.open(fileobj=io.BytesIO(source_tar), mode="r:") as archive:
             archive.extractall(source, filter="data")
-        rustc = run(["rustc", "-vV"], source)
+        builder_facts = None
+        if baseline is not None:
+            from linux_baseline import JammyBuilder
+            if not offline:
+                raise ValueError("isolated baseline build requires --offline")
+            builder = JammyBuilder(*baseline, temp)
+            builder_facts = builder.facts()
+            capture = builder.capture
+            execute = builder.execute
+        else:
+            def capture(args):
+                return run(args, source)
+
+            def execute(args):
+                subprocess.run(args, cwd=source, check=True)
+
+        rustc = capture(["rustc", "-vV"])
         if f"host: {TARGET}" not in rustc.splitlines():
             raise ValueError(f"unexpected native Rust host: {rustc}")
-        cargo = run(["cargo", "--version"], source).strip()
+        cargo = capture(["cargo", "--version"]).strip()
         flags = ["--locked"] + (["--offline"] if offline else [])
-        metadata = json.loads(run([
+        metadata = json.loads(capture([
             "cargo", "metadata", *flags, "--format-version", "1", "--filter-platform", TARGET
-        ], source))
+        ]))
         members = set(metadata["workspace_members"])
         packages = {p["name"]: p["version"] for p in metadata["packages"] if p["id"] in members}
         lock = (source / "Cargo.lock").read_bytes()
@@ -249,7 +265,7 @@ def build(revision, out, offline=False):
         target_dir = temp / "target"
         command = ["cargo", "build", *flags, "--release", "--target", TARGET,
                    "--target-dir", str(target_dir), "-p", "dual-client", "-p", "dual-relay"]
-        subprocess.run(command, cwd=source, check=True)
+        execute(command)
         if (source / "Cargo.lock").read_bytes() != lock:
             raise ValueError("lockfile changed during build")
         delivery = temp / "delivery"
@@ -264,6 +280,11 @@ def build(revision, out, offline=False):
             path = target_dir / TARGET / "release" / Path(relative).name
             files[relative] = path.read_bytes()
             abi[relative] = binary_abi(path)
+        if builder_facts is not None:
+            from audit_native import abi_findings
+            from linux_baseline import GLIBC
+            if abi_findings(abi, GLIBC):
+                raise ValueError("isolated build exceeds GLIBC 2.35 ceiling")
         # This is a dependency inventory, not a completed legal/license review.
         inventory = sorted(
             ({"name": p["name"], "version": p["version"], "source": p["source"],
@@ -277,12 +298,14 @@ def build(revision, out, offline=False):
             "version": version, "revision": commit, "tree": tree, "target": TARGET,
             "cargo_lock_sha256": digest(lock), "source_archive": source_record,
             "rustc": rustc.strip(), "cargo": cargo,
-            "builder_glibc": run(["getconf", "GNU_LIBC_VERSION"]).strip(),
+            "builder_glibc": capture(["getconf", "GNU_LIBC_VERSION"]).strip(),
             "build_command": ["cargo", "build", *flags, "--release", "--target", TARGET,
                               "-p", "dual-client", "-p", "dual-relay"],
             "abi": abi, "license_audit": "pending",
             "files": {p: {"sha256": digest(data), "bytes": len(data)} for p, data in files.items()},
         }
+        if builder_facts is not None:
+            info["builder_baseline"] = builder_facts
         files["BUILD.json"] = json_bytes(info)
         bundle_name = f"{name}.tar.gz"
         archive_payload(delivery / bundle_name, name, files)
@@ -303,11 +326,20 @@ def main():
     make.add_argument("--revision", default="HEAD")
     make.add_argument("--out", type=Path, required=True)
     make.add_argument("--offline", action="store_true")
+    make.add_argument("--linux-rootfs", type=Path)
+    make.add_argument("--rust-toolchain-dir", type=Path)
+    make.add_argument("--cargo-registry-dir", type=Path)
     check = subs.add_parser("verify", help="verify an already produced bundle")
     check.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
-        info = build(args.revision, args.out, args.offline) if args.command == "build" else verify(args.directory)
+        if args.command == "build":
+            baseline = (args.linux_rootfs, args.rust_toolchain_dir, args.cargo_registry_dir)
+            if any(baseline) and not all(baseline):
+                raise ValueError("provide all three baseline directory arguments")
+            info = build(args.revision, args.out, args.offline, baseline if all(baseline) else None)
+        else:
+            info = verify(args.directory)
     except (ValueError, OSError, KeyError, TypeError, tarfile.TarError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Native package rejected: {error}\n")
     print(f"Development bundle verified: {info['version']} {info['revision']} {info['target']}")

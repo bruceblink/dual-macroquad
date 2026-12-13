@@ -9,7 +9,7 @@ Linux x86_64 with GNU libc and compatible dynamic libraries. Consult
 BUILD.json for the actual build host, direct shared-library names and GLIBC
 symbol versions of both binaries. Those requirements are observations, not
 a validated minimum distribution version. The graphical client needs a
-working X11/GL environment and compatible audio runtime. Wayland, other Linux
+working X11/GL environment and compatible audio runtime. For isolated baseline bundles, BUILD.json also records builder_baseline; consult the separately bound target-runtime evidence. Wayland, other Linux
 distributions, other architectures, macOS and Windows are not established.
 
 ## Install and run

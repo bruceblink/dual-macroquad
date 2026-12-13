@@ -38,7 +38,7 @@ Linux X11 虚拟窗口验收需要 Xvfb、Mesa GL、xdotool、xmessage、Python 
 
 ## 发布产物安装与升级
 
-目前无正式 Release。M5-1 提供本机 Linux x86_64 未签名开发包的构建、完整性验证和独立解包流程，详见 [原生开发包契约](PACKAGING.md) 与 [包内运行说明](NATIVE_RUN.md)。不得将该开发包当作正式发行。以下为未来发行的验收与操作约定。
+目前无正式 Release。M5-1 提供本机 Linux x86_64 未签名开发包的构建、完整性验证和独立解包流程，详见 [原生开发包契约](PACKAGING.md) 与 [包内运行说明](NATIVE_RUN.md)。M5-2B 提供 [Ubuntu 22.04 隔离构建与独立运行专项](LINUX_BASELINE.md)，已通过该用户态的 ABI、双窗口、虚拟音频及 loopback 验收。不得将该开发包当作正式发行。以下为未来发行的验收与操作约定。
 
 从 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 选择实际验收过的 OS 和架构。依据 [Release 规范](RELEASE.md) 核验签名、SHA-256、Tag 对应提交与来源，再解包到独立版本目录，按该版本 Release notes 启动。不得使用未经签名或不匹配的产物；不得通过关闭系统安全机制绕过签名失败。
 
