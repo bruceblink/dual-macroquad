@@ -14,6 +14,8 @@ on:
       - 'scripts/test_release_check.py'
       - 'scripts/package_native.py'
       - 'scripts/test_native_package.py'
+      - 'scripts/audit_native.py'
+      - 'scripts/test_native_audit.py'
       - 'docs/NATIVE_RUN.md'
       - 'LICENSE'
       - 'scripts/smoke-*-x11.sh'
@@ -38,6 +40,8 @@ on:
       - 'scripts/test_release_check.py'
       - 'scripts/package_native.py'
       - 'scripts/test_native_package.py'
+      - 'scripts/audit_native.py'
+      - 'scripts/test_native_audit.py'
       - 'docs/NATIVE_RUN.md'
       - 'LICENSE'
       - 'scripts/smoke-*-x11.sh'
@@ -75,6 +79,7 @@ jobs:
           python3 scripts/check_release.py
           python3 -B scripts/test_release_check.py
           python3 -B scripts/test_native_package.py
+          python3 -B scripts/test_native_audit.py
       - name: Check formatting
         run: cargo +stable fmt --all -- --check
       - name: Strict Clippy

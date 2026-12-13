@@ -78,7 +78,7 @@ git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}"
 
 产物命名建议为 `dual-vX.Y.Z-<os>-<arch>.<extension>`。对所有发布包计算 SHA256SUMS，并使用授权发布密钥签署该清单（例如 GPG detached signature）。下载者验证可信指纹、清单签名及每个文件散列。需要平台签名的安装包必须另外验证平台签名及公证状态。
 
-M5-1 的 [原生开发包契约](PACKAGING.md) 只验证本地开发包：文件名含 dev，publication_authorized=false，license_audit=pending。即使校验和解包 smoke 通过，也不授权将其作为 GitHub Release 资产发布。正式发行须选择实际验收的 ABI/平台基线，补齐完整对应源码及第三方许可证/通知，采用正式版本名并完成本规范签名门禁。
+M5-1 的 [原生开发包契约](PACKAGING.md) 只验证本地开发包：文件名含 dev，publication_authorized=false，license_audit=pending。即使校验和解包 smoke 通过，也不授权将其作为 GitHub Release 资产发布。正式发行须选择实际验收的 ABI/平台基线，补齐完整对应源码及第三方许可证/通知，采用正式版本名并完成本规范签名门禁。[M5-2A 审计](NATIVE_AUDIT.md) 输出的 ABI 符号通过和 registry 归档证据不替代目标系统运行、完整许可证审核或发行授权。
 
 当前无 OCI 镜像，本项标记 N/A。未来存在镜像时，使用不可变 digest 拉取候选镜像并运行 smoke；核验镜像的版本、revision、平台、SBOM、provenance 及 Cosign 签名（可信公钥或受约束的 OIDC issuer/identity）。只在通过验证后分发正式镜像引用；核对正式版本引用指向同一 digest。不接受仅检查可变 tag 或仅存在签名文件。
 

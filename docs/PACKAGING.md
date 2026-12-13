@@ -38,6 +38,6 @@ DUAL_SMOKE_BIN_DIR=/absolute/path/to/extracted-bundle/bin \
 
 现有单一 Ubuntu Job 的 Release 元数据步骤增加 12 项纯 Python/Git 合成归档回归；无网络依赖、无 Cargo 重编译。路径过滤仅增加实际打包脚本、测试、包内运行说明和 LICENSE。完整开发包构建、解包及虚拟窗口测试在专项验收执行，不作为每次 PR 的新增 Job。不改原有六个必要检查名称。
 
-## 后续 M5-2
+## M5-2A 审计与后续
 
-选择明确的 Linux ABI 构建基线并验证独立目标系统，补齐第三方许可证/对应源码清单；随后建立 macOS 与 Windows 原生包契约及平台专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。
+[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。候选 GLIBC 2.35 上限失败；M5-2B 选择明确旧构建基线并验证独立目标系统，补齐许可证与对应源码审查，随后建立 macOS 与 Windows 原生包契约及专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。
