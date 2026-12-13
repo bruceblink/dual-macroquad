@@ -1,10 +1,10 @@
-//! Wire-compatible protocol primitives shared by the Rust client and Relay.
-//!
-//! The Java client and Relay currently use fixed-size big-endian frames. This
-//! crate keeps those byte-level rules in one place so the Rust implementation
-//! can interoperate with both Java components without changing the protocol.
+//! Historical fixed-size Java protocol and independent versioned Rust online codec.
+//! The legacy API remains unchanged for frozen replay compatibility. New network
+//! development uses the length-delimited online module, not the legacy wire.
 
 use core::fmt;
+
+pub mod online;
 
 /// Message type byte values used by the Dual TCP protocol.
 pub mod message_type {

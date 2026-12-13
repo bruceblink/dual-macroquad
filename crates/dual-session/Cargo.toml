@@ -9,5 +9,8 @@ rust-version.workspace = true
 [dependencies]
 dual-sim = { path = "../dual-sim" }
 
+[dev-dependencies]
+dual-protocol = { path = "../dual-protocol" }
+
 [lints]
 workspace = true

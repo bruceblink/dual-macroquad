@@ -199,6 +199,7 @@ version = "0.1.0"
 name = "dual-session"
 version = "0.1.0"
 dependencies = [
+ "dual-protocol",
  "dual-sim",
 ]
 
