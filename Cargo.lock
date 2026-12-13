@@ -192,6 +192,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dual-net-client"
+version = "0.1.0"
+dependencies = [
+ "dual-protocol",
+ "dual-relay",
+ "dual-session",
+ "dual-sim",
+ "tokio",
+]
+
+[[package]]
 name = "dual-protocol"
 version = "0.1.0"
 

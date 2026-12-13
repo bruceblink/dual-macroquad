@@ -33,16 +33,18 @@ cargo run --locked -p dual-client --release
 - `crates/dual-session`：规则会话、成对输入、帧身份、终局与重置边界；本地客户端已接入。
 - `crates/dual-protocol`：历史固定帧协议，以及独立 V1 线上编解码、严格字段校验、有界输入配对与连接状态机。
 - `crates/dual-relay`：Tokio TCP Relay 原型，仅本机回环、单场双连接。
+- `crates/dual-net-client`：V1 独立网络客户端 worker，提供有界非阻塞命令及确认视图。
 - `fixtures/replay`：冻结的历史回放数据；测试无需运行 Java。
 - `scripts`：Linux X11 虚拟窗口和虚拟 PCM 验收工具。
 - `docs`：开发路线、拆分来源和验收证据。
 
-`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 已实现本机回环双 TCP 客户端规则同步；Macroquad 客户端尚未接入网络，也未实现公网联机。
+`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 与 `dual-net-client` 已通过本机回环双 worker TCP 规则同步及再战测试；Macroquad 游戏窗口尚未接入网络，也未实现公网联机。
 
 - [M3-3 会话契约](docs/SESSION.md)
 - [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)
 - [M4-2A 规则状态摘要规范](docs/STATE_DIGEST.md)
 - [M4-3 Relay 传输及运行边界](docs/RELAY.md)
+- [M4-4A 网络客户端 Worker 规范](docs/NET_CLIENT.md)
 
 ## 验证
 

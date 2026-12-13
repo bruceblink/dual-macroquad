@@ -175,7 +175,9 @@ are not proof of honest clients.
 
 M4-2B implements and tests the connection-state machine, including real rule
 sessions exercised through in-memory encoded messages. M4-3 implements loopback TCP transport and real rule-session socket tests.
-Next: M4-4 Macroquad client adapter, then M4-5 actual game-client acceptance. No online feature
+M4-4A implements the independent [V1 network client worker](NET_CLIENT.md)
+and verifies real dual-worker TCP play, including confirmation and reset.
+Next: M4-4B Macroquad integration, then M4-5 actual game-client acceptance. No online feature
 is complete before these gates pass.
 
 ## Wire revision before first implementation
