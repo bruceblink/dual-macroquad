@@ -39,6 +39,7 @@ cargo run --locked -p dual-client --release
 `dual-session` 不依赖壁钟或网络；Rust + Tokio `dual-relay` 尚未建立。当前未实现真正联机，不将本地会话边界或历史协议基础误称为网络锁步。
 
 - [M3-3 会话契约](docs/SESSION.md)
+- [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)
 
 ## 验证
 
