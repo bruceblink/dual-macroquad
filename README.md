@@ -102,7 +102,7 @@ python3 -B scripts/package_native.py verify /tmp/dual-native-dev
 
 输出包含客户端和 Relay 二进制包、精确 Git 源码包及 SHA-256 清单。仅从已校验的开发包独立解包运行；具体 ABI、使用说明与边界见 [原生开发包契约](docs/PACKAGING.md)。不承诺旧版 Linux 或其他平台兼容性。
 
-M5-2A 新增 [Linux ABI 与第三方源码审计](docs/NATIVE_AUDIT.md)，对可信开发包重新核验 ELF 符号上限与锁定源码；默认新宿主构建的旧包曾因 GLIBC_2.43 未通过。M5-2B 的 [Ubuntu 22.04 ABI 基线](docs/LINUX_BASELINE.md) 已在独立旧用户态构建，两实际 ELF 最高 GLIBC 符号版本 2.34，并通过另一套 22.04 用户态完整联机/虚拟 PCM 验收。许可证审核仍待完成。
+M5-2A 新增 [Linux ABI 与第三方源码审计](docs/NATIVE_AUDIT.md)，对可信开发包重新核验 ELF 符号上限与锁定源码；默认新宿主构建的旧包曾因 GLIBC_2.43 未通过。M5-2B 的 [Ubuntu 22.04 ABI 基线](docs/LINUX_BASELINE.md) 已在独立旧用户态构建，两实际 ELF 最高 GLIBC 符号版本 2.34，并通过另一套 22.04 用户态完整联机/虚拟 PCM 验收。M5-2C 新增 [许可证与对应源码证据](docs/LICENSE_EVIDENCE.md)，已补充 dasp_sample 0.11.0 精确上游原始通知；quad-rand 0.2.3 通知缺项仍阻塞发行。许可证审核仍待完成。
 
 ## 版本与发行
 

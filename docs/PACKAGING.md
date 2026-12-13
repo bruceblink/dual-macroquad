@@ -40,4 +40,4 @@ DUAL_SMOKE_BIN_DIR=/absolute/path/to/extracted-bundle/bin \
 
 ## M5-2A 审计与后续
 
-[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。默认新宿主包曾不满足 GLIBC 2.35 上限；M5-2B 提供 [隔离构建和独立用户态运行](LINUX_BASELINE.md)，使用三个明确路径参数及 --offline，构建元数据增加 builder_baseline，实际旧环境包和双窗口验收通过。M5-2C 补齐许可证与对应源码审查，随后建立 macOS 与 Windows 原生包契约及专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。
+[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。默认新宿主包曾不满足 GLIBC 2.35 上限；M5-2B 提供 [隔离构建和独立用户态运行](LINUX_BASELINE.md)，使用三个明确路径参数及 --offline，构建元数据增加 builder_baseline，实际旧环境包和双窗口验收通过。M5-2C 已建立 [许可证与对应源码证据](LICENSE_EVIDENCE.md)，仍有通知缺项及未完成审核，保持发行阻塞。下一步建立 macOS 与 Windows 原生开发包契约及专项验证。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。

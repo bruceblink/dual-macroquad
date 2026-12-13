@@ -18,6 +18,8 @@ on:
       - 'scripts/test_native_audit.py'
       - 'scripts/linux_baseline.py'
       - 'scripts/test_linux_baseline.py'
+      - 'scripts/license_evidence.py'
+      - 'scripts/test_license_evidence.py'
       - 'scripts/smoke-linux-baseline.sh'
       - 'docs/NATIVE_RUN.md'
       - 'LICENSE'
@@ -47,6 +49,8 @@ on:
       - 'scripts/test_native_audit.py'
       - 'scripts/linux_baseline.py'
       - 'scripts/test_linux_baseline.py'
+      - 'scripts/license_evidence.py'
+      - 'scripts/test_license_evidence.py'
       - 'scripts/smoke-linux-baseline.sh'
       - 'docs/NATIVE_RUN.md'
       - 'LICENSE'
@@ -87,6 +91,7 @@ jobs:
           python3 -B scripts/test_native_package.py
           python3 -B scripts/test_native_audit.py
           python3 -B scripts/test_linux_baseline.py
+          python3 -B scripts/test_license_evidence.py
       - name: Check formatting
         run: cargo +stable fmt --all -- --check
       - name: Strict Clippy
