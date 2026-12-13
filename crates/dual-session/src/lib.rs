@@ -94,6 +94,12 @@ impl Session {
         }
     }
 
+    /// Full rule-state fingerprint at the current cursor. Generation and
+    /// session identity are checked separately by the online FrameKey.
+    pub fn state_digest_v1(&self) -> u64 {
+        self.simulation.state_digest_v1()
+    }
+
     /// The sole acceptable next input identity. Terminal states cannot step.
     pub fn next_frame(&self) -> Result<FrameId, SessionError> {
         if self.simulation.round_result().is_some() {

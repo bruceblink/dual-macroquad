@@ -1,7 +1,7 @@
 //! End-to-end in-memory pairing through two independent rules sessions.
-//! No sockets, digest algorithm or cross-platform determinism claim.
+//! No sockets or cross-platform determinism claim.
 use dual_protocol::online::pairing::{InputPairer, Submit};
-use dual_protocol::online::{CanonicalInput, FrameKey, Input, Side};
+use dual_protocol::online::{self, CanonicalInput, FrameKey, FrameReport, Input, Message, Side};
 use dual_session::{FrameId, PairedInput, Reset, Session};
 use dual_sim::{LONGBOW_CHARGE_FRAMES, PlayerInput, SimulationConfig};
 
@@ -60,6 +60,20 @@ fn canonical_pairs_drive_two_independent_sessions_and_terminal_reset() {
             let right = b.advance(input).unwrap();
             assert_eq!(left, right);
             terminal = left.snapshot.round_result.is_some();
+            let a_report = Message::FrameReport(FrameReport {
+                key,
+                state_digest: a.state_digest_v1(),
+                terminal,
+            });
+            let b_report = Message::FrameReport(FrameReport {
+                key,
+                state_digest: b.state_digest_v1(),
+                terminal: right.snapshot.round_result.is_some(),
+            });
+            assert_eq!(a_report, b_report);
+            let a_wire = online::encode(a_report).unwrap();
+            assert_eq!(a_wire, online::encode(b_report).unwrap());
+            assert_eq!(online::decode(&a_wire).unwrap(), a_report);
             pairer.commit(pair.key, terminal).unwrap();
             assert_eq!(a.cursor().frame, pairer.cursor().frame);
             if terminal {
@@ -86,7 +100,51 @@ fn canonical_pairs_drive_two_independent_sessions_and_terminal_reset() {
             }
         );
         assert_eq!(a.simulation().snapshot(), b.simulation().snapshot());
+        assert_eq!(a.state_digest_v1(), b.state_digest_v1());
     }
     assert_eq!(a.simulation().score().player_one_wins, 0);
     assert_eq!(a.simulation().seed(), 321);
+}
+
+#[test]
+fn different_inputs_at_same_frame_produce_different_reports() {
+    let mut a = Session::new(SimulationConfig::default(), 123).unwrap();
+    let mut b = Session::new(SimulationConfig::default(), 123).unwrap();
+    assert_eq!(a.state_digest_v1(), b.state_digest_v1());
+    let id = a.next_frame().unwrap();
+    let key = FrameKey {
+        session_id: 42,
+        generation: id.generation,
+        frame: id.frame,
+    };
+    let empty = PlayerInput::empty();
+    a.advance(PairedInput {
+        id,
+        players: [empty, empty],
+    })
+    .unwrap();
+    b.advance(PairedInput {
+        id,
+        players: [
+            PlayerInput {
+                right: true,
+                ..empty
+            },
+            empty,
+        ],
+    })
+    .unwrap();
+    assert_eq!(a.cursor(), b.cursor());
+    let report = |session: &Session| {
+        Message::FrameReport(FrameReport {
+            key,
+            state_digest: session.state_digest_v1(),
+            terminal: false,
+        })
+    };
+    assert_ne!(report(&a), report(&b));
+    assert_ne!(
+        online::encode(report(&a)).unwrap(),
+        online::encode(report(&b)).unwrap()
+    );
 }

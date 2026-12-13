@@ -51,7 +51,9 @@ jobs:
       - name: Strict Clippy
         run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
       - name: Test workspace and frozen replay fixtures
-        run: cargo +stable test --locked --workspace
+        run: |
+          python3 fixtures/online/state_digest_v1.py
+          cargo +stable test --locked --workspace
       - name: Check smoke script syntax
         run: for script in scripts/smoke-*-x11.sh; do bash -n "$script"; done
       - name: Build native release
