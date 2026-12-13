@@ -10,14 +10,14 @@
 - M2：演示、人机、本地双人、比赛流程、战斗与音频反馈核心功能完成。实机、人工三档人机、物理音频、真实拦截/打断时序仍待验收。
 - M3-1：固定步长、视口与快照渲染已验收。
 - M3-2：统一客户端运行时与模态命令已验收。
-- M3-3：独立 dual-session crate 与本地客户端集成已实现；帧身份、成对输入、终局/重置约束及规则时钟边界通过本地验收，详见 [会话契约](SESSION.md) 与 [M3-3 验收记录](acceptance/macroquad/2026-12-13-m33.md)。主线远端 CI 须独立确认。
-- M4：设计并实现 Rust 联机协议及 Tokio Relay、客户端联机大厅、对战同步、结算、再战、超时与断线。M4-1 联机会话契约已冻结，详见 [NETWORK_CONTRACT.md](NETWORK_CONTRACT.md)；下一步实现协议类型、Golden vectors、Relay 配对和真实双客户端测试。旧协议作为参考，不把未编号的历史输入帧当作锁步协议。
+- M3-3：独立 dual-session crate 与本地客户端集成已实现；帧身份、成对输入、终局/重置约束及规则时钟边界通过本地验收，详见 [会话契约](SESSION.md) 与 [M3-3 验收记录](acceptance/macroquad/2026-12-13-m33.md)。主线远端 CI [49053577873](https://github.com/bruceblink/dual-macroquad/actions/runs/49053577873) 已通过。
+- M4：设计并实现 Rust 联机协议及 Tokio Relay、客户端联机大厅、对战同步、结算、再战、超时与断线。M4-1 V1 联机会话契约、协议编解码、Golden vectors 与有界输入配对已实现，详见 [NETWORK_CONTRACT.md](NETWORK_CONTRACT.md) 和 [M4-1 验收记录](acceptance/macroquad/2026-12-13-m41.md)。M4-2 实现确定性摘要与连接状态机，验证双方报告、重置授权、超时及断线，再接入 Tokio Relay 与客户端。旧协议作为参考，不把未编号的历史输入帧当作锁步协议。
 - M5：macOS、Windows、Linux 原生构建、安装包和发行验收，不依赖 JVM。
 - M6：独立项目首个稳定版本、完整发布证据及长期维护。稳定发行须完成 M2 剩余实机验收、M3–M5 目标及 [Release 门禁](RELEASE.md)。允许更早发布明确限制范围的开发预览，但须单独确定目标版本与支持平台，并满足对应门禁。无需修改或删除历史 Java 仓库。
 
 ## 当前发布状态
 
-截至 2026-12-13，四个 workspace crate 的开发版本均为 `0.1.0`，无正式 Tag 或 GitHub Release。M3-3 本地会话边界已实现；下一项为 M4-1 线上契约设计及实现。发布治理不替代功能阶段验收。
+截至 2026-12-13，四个 workspace crate 的开发版本均为 `0.1.0`，无正式 Tag 或 GitHub Release。M4-1 本地协议与配对验收完成，远端 CI 须独立确认；下一项为 M4-2 摘要与连接状态机。发布治理不替代功能阶段验收。
 
 - [变更记录](../CHANGELOG.md) 使用 Unreleased 记录尚未发行的变更。
 - [构建与部署手册](DEPLOYMENT.md) 说明当前可构建目标及尚未验收的平台。

@@ -1,78 +1,175 @@
 # M4-1 Online Session Contract
 
-Status: design baseline for implementation. This document freezes the wire and lifecycle boundary for the first Rust online prototype. It does not claim that a Relay or online client already exists.
+Status: version 1 wire codec and bounded input pairing implemented. The Relay,
+online client, digest algorithm and transport lifecycle still require implementation
+and acceptance. This is an independent protocol, not byte-compatible with Java.
 
 ## Scope
 
-The online adapter must drive the existing `dual-session` boundary. It must not mutate `dual-sim` directly. The Relay forwards session messages and validates framing. It does not become an authoritative gameplay simulator.
+The online adapter drives dual-session; it does not mutate dual-sim directly.
+The Relay authenticates connection ownership of a side, forwards paired inputs
+and compares client results. It is not an authoritative gameplay simulator.
 
-The Java protocol remains historical reference only. This contract is new and is not byte-compatible with the unversioned historical input stream.
+All integers are unsigned big-endian. The envelope is:
+
+~~~text
+[type: u8][payload_length: u16][payload]
+~~~
+
+Maximum payload length: 1024 bytes. The V1 codec additionally requires the exact
+length for each type. Unknown types, reserved values, malformed fields or lengths
+are rejected. The receiver checks the three-byte header before allocating or
+waiting for its payload. TCP fragments are not messages; incomplete prefixes
+must be buffered up to the validated length, and concatenated messages decoded
+one at a time. A malformed message terminates the session.
 
 ## Session identity and handshake
 
-All integers use unsigned big-endian encoding. Every connection starts with a length-delimited envelope:
+Protocol version = 1, rules version = 1. Only this pair is supported. HELLO
+decodes version values before negotiation, so unsupported versions can receive
+DISCONNECT(2). All other typed fields require the V1 values below.
 
-``
-[type: u8][payload_length: u16][payload]
-```
+- 0x10 HELLO (12 bytes): protocol version u16, client nonce u64, requested rules version u16.
+- 0x11 SESSION_READY (38 bytes): session identifier u128, generation u64,
+  seed u64, arena u8, rounds-to-win u8, fixed rate u16, deadline policy u8,
+  assigned side u8.
+- 0x12 READY_ACK (24 bytes): session identifier u128, generation u64.
+- 0x13 DISCONNECT (1 byte): error code u8.
 
-The maximum payload length is 1024 bytes. A frame with an unknown type, an invalid length, or a payload larger than 1024 bytes terminates the session.
+Session identifier is nonzero and unique across independent online sessions.
+It remains unchanged across authorized round transitions and rematches within
+the same live connection pair; generation increases for every reset. A new
+session after disconnect must receive a new identifier. Both clients start at
+(generation=0, frame=0). Generation in SESSION_READY and READY_ACK must be zero.
 
-Message types for protocol version 1:
-
-- `0x10 HELLO`: client to Relay. Payload: protocol version `u16`, client nonce `u64`, requested rules version `u16`.
-- `0x11 SESSION_READY`: Relay to both clients. Payload: session identifier `u128`, generation `u64`, seed `u64`, arena `u8`, rounds-to-win `u8`, fixed rate `u16` (60), input deadline policy `u8`.
-- `0x12 READY_ACK`: client to Relay. Payload: session identifier `u128`, generation `u64`.
-- `0x13 DISCONNECT`: either side. Payload: error code `u8`.
-
-The Relay sends `SESSION_READY` only after two clients negotiate the same protocol and rules version. Both clients must send `READY_ACK` for the session to enter frame mode. A handshake timeout is five seconds.
-
-A session identifier is opaque and unique for the lifetime of the session. It is not a player identifier and is not reused after a rematch. `generation` starts at zero and changes on every accepted reset. The first committed rules state is `(generation=0, frame=0)`.
+The Relay assigns distinct sides (0 = one, 1 = two) to the two connections.
+SESSION_READY differs only by its final assigned-side byte; the rest is identical
+for both peers. Arena 0 = open, 1 = central cover; rounds-to-win is 1..=128;
+fixed rate is 60; deadline policy 1 = five seconds. V1 uses the standard rule
+spawn positions, not arbitrary remote positions. Client nonce is opaque, not
+an authentication credential. The Relay starts frame mode only after both valid
+READY_ACK messages. The handshake deadline is five seconds.
 
 ## Canonical input and frame identity
 
-A frame input message is:
+- 0x20 INPUT (36 bytes): session identifier u128, generation u64, frame u64,
+  source side u8, button flags u8, aim u16.
 
-- `0x20 INPUT`: payload: session identifier `u128`, generation `u64`, frame `u64`, source side `u8`, button flags `u8`, aim angle `u16`.
+Frame numbers start at 1. Flags: bit 0 up, 1 down, 2 left, 3 right, 4 shortbow,
+5 longbow; bits 6 and 7 must be zero. Aim is a u16 turn fraction (65536 steps).
+Zero is a valid angle. No optional aim flag exists. A client sends its last
+explicitly selected angle when no new sample exists; initialize each side's
+angle to its rule-state initial aim before sampling. AI-only intercept_aim
+never crosses the wire. CanonicalInput::to_rule_input converts to the existing
+rule input representation without changing the legacy wire codec.
 
-Button flags are bit 0 up, bit 1 down, bit 2 left, bit 3 right, bit 4 shortbow, and bit 5 longbow. Bits 6 and 7 are reserved and must be zero. Aim is an unsigned turn fraction in 65536 steps. A separate flag is not used: `aim_angle=0` is a valid angle and the client sends the last explicitly selected angle when no new aim sample exists. The AI-only `intercept_aim` field never crosses the network.
+The Relay validates source side against the assigned connection, session ID,
+generation and exact next frame. It holds at most one input per side. It
+forwards the two agreed INPUT messages to both clients in side-one/side-two
+order only when both arrive. Each client then advances dual-session exactly
+once with those canonical inputs. A missing input is never replaced with empty
+input, and the local wall clock never advances network rules.
 
-The side value is exactly 0 for side one or 1 for side two. A client may send only its assigned side. The Relay must reject a mismatched side, session identifier, generation, or frame identity.
-
-The Relay buffers at most one input per side for the next frame. The rules adapter calls `Session::advance` only after both sides have supplied the exact same `(generation, frame)`. A missing side is not replaced with an empty input, and the local wall clock never advances the rules frame.
-
-Repeated identical input for the same identity is idempotent. A repeated identity with different bytes is a protocol error. A stale frame is rejected without changing state. A future frame is rejected without changing state. The initial accepted input is frame 1.
+While the next frame is pending, repeated identical input is idempotent and
+does not re-emit the pair. A conflicting duplicate is error 6. Stale or future
+frame is error 5. Wrong session/generation is error 3; wrong assigned side is
+error 4. These errors do not mutate buffered inputs or advance the cursor.
+Once a result commits, the previous frame is stale. The Relay does not accept
+a new frame until the current pair and agreed reports commit.
 
 ## Results and lifecycle
 
-- `0x21 FRAME_RESULT`: Relay to both clients after the adapter commits a frame. Payload: session identifier `u128`, generation `u64`, frame `u64`, state digest `u64`, terminal flag `u8`.
-- `0x22 ROUND_RESULT`: payload: session identifier `u128`, generation `u64`, round `u8`, winner `u8`, side-one score `u8`, side-two score `u8`, match-complete `u8`.
-- `0x23 RESET_REQUEST`: client to Relay. Payload: session identifier `u128`, generation `u64`, frame `u64`, transition `u8`, optional seed `u64`.
-- `0x24 RESET_ACK`: client to Relay. Payload: session identifier `u128`, proposed next generation `u64`, transition `u8`.
-- `0x25 RESET_COMMIT`: Relay to both clients. Payload: session identifier `u128`, next generation `u64`, transition `u8`, seed `u64`.
+- 0x26 FRAME_REPORT (41 bytes): client to Relay. Session identifier u128,
+  generation u64, frame u64, state digest u64, terminal flag u8.
+- 0x21 FRAME_RESULT (41 bytes): Relay to both clients. Same layout as FRAME_REPORT.
+- 0x22 ROUND_RESULT (29 bytes): client report and Relay confirmation. Session
+  identifier u128, generation u64, round u8, winner u8, side-one score u8,
+  side-two score u8, match-complete u8.
+- 0x23 RESET_REQUEST (33 or 41 bytes): session identifier u128, generation
+  u64, frame u64, transition u8, seed u64 only for rematch.
+- 0x24 RESET_ACK (25 bytes): session identifier u128, proposed next generation
+  u64, transition u8.
+- 0x25 RESET_COMMIT (33 bytes): session identifier u128, next generation u64,
+  transition u8, seed u64.
 
-Transition values are 1 restart active round, 2 advance round, and 3 rematch. `ReplaceMatch` is local-only and has no online message. A reset requires matching requests from both assigned clients at the exact terminal cursor. The Relay rejects unilateral resets, wrong-generation requests, and resets before a valid terminal state. After `RESET_COMMIT`, both clients clear delayed input and start at frame zero of the new generation.
+Boolean values must be exactly 0 or 1. Frame identities in INPUT, FRAME_REPORT,
+FRAME_RESULT and RESET_REQUEST must be positive. ROUND_RESULT must have a
+positive round equal to the sum of scores, each score at most 128, and a
+positive score for the declared winner. The connection state machine must
+additionally verify score progression and match-complete against negotiated
+rounds-to-win. Generation in RESET_ACK and RESET_COMMIT must be nonzero.
 
-The terminal frame is immutable. No further `INPUT` is accepted until a valid reset commits. A completed match requires the rematch transition. Disconnect ends the session and invalidates all buffered input.
+After advancing the paired frame, both clients report the exact same key,
+digest and terminal flag. For a terminal frame they also report ROUND_RESULT.
+The Relay commits and broadcasts FRAME_RESULT only after both reports agree;
+on terminal frames the round reports must agree before commit, and the Relay
+then sends the confirmed ROUND_RESULT. Clients must not submit a new frame
+until the confirmed result. A disagreement stops the session with error 10.
+Client reports are not proof of honest simulation.
 
-## Error and timeout semantics
+Transition 1 = restart active round (reserved for local compatibility; never
+authorized online in V1), 2 = advance round, 3 = rematch. ReplaceMatch is local
+only. A reset requires both matching RESET_REQUEST messages at the exact
+confirmed terminal cursor. Advance requires an incomplete match and no
+request seed. Rematch requires a completed match and matching explicit seeds.
+The Relay forwards the agreed request to both clients as the proposal. Both
+must ACK the next generation and transition after validating the proposal;
+only then does the Relay send RESET_COMMIT. The commit seed is the current seed
+for advance, or the agreed request seed for rematch. No unilateral or active
+round reset. Clients apply the authorized reset, clear old inputs and resume
+at frame zero of generation + 1. Counters never wrap.
 
-Error codes are stable within protocol version 1:
+InputPairer implements only next-frame slots, source/key checks, pair readiness,
+explicit commit and terminal generation advance. Commit and generation advance
+are trusted internal calls after the connection layer has compared reports or
+authorized the reset. They are not public network commands. The handshake,
+report comparison, reset authorization and actual transport are not yet
+implemented by the codec or pairer.
 
-- `1` malformed envelope
-- `2` unsupported protocol or rules version
-- `3` identity mismatch
-- `4` invalid source side
-- `5` stale or future frame
-- `6` conflicting duplicate
-- `7` reset not authorized
-- `8` handshake or input timeout
-- `9` peer disconnected
+## Errors and deadlines
 
-The first missing input deadline is five seconds. A timeout sends `DISCONNECT(8)` and closes the session. The transport must not retry a frame with a new identity, and it must not silently drop a committed result.
+Stable V1 codes:
 
-## Determinism boundary
+1. Malformed envelope or invalid typed field.
+2. Unsupported protocol or rules version.
+3. Session or generation identity mismatch.
+4. Invalid assigned source side.
+5. Stale or future frame.
+6. Conflicting duplicate.
+7. Reset not authorized.
+8. Handshake or input/result/reset timeout.
+9. Peer disconnected.
+10. Result/digest disagreement.
 
-The contract guarantees frame ordering and canonical inputs. It does not yet promise bit-for-bit equality of floating-point snapshots across CPU architectures. Each committed `FRAME_RESULT` therefore carries a deterministic state digest produced by the agreed rules adapter. Digest disagreement is a session error and must stop the match rather than be hidden by rendering or prediction.
+The first and subsequent input deadlines are five seconds; result and reset
+negotiation also use five-second deadlines per phase. A transport timeout sends
+DISCONNECT(8), closes the session and drops its pending inputs. A rejected
+frame cannot be retried with a new identity or silently dropped. Direction and
+phase validation, error mapping and timer enforcement belong to the Relay
+connection state machine.
 
-Implementation order after this document: protocol crate types and golden vectors, Relay framing and pairing, client network adapter, then real two-client tests. No online feature is complete until those stages and the reset/disconnect matrix pass.
+## Determinism boundary and next work
+
+Canonical input and ordering are specified, not cross-architecture floating
+point equivalence. The digest algorithm and complete canonical state coverage
+(including hidden rule state) are not frozen in this slice. FRAME_REPORT and
+FRAME_RESULT reserve the u64 field but no production digest is yet generated.
+Before real online acceptance, freeze digest schema/algorithm and golden
+vectors; never treat the renderer snapshot alone as complete simulation state.
+
+Next: M4-2 digest and connection-state machine, including handshake, report
+agreement, reset authorization and timeout/disconnect tests, then Tokio Relay
+transport, client adapter and real two-client acceptance. No online feature
+is complete before these gates pass.
+
+## Wire revision before first implementation
+
+This slice resolves ambiguities in the design baseline: SESSION_READY adds a
+recipient side byte (previously 37 bytes); FRAME_REPORT (0x26) and digest error
+10 explicitly establish the report direction; rematches retain the live session
+ID while incrementing generation; transition 1 is reserved online. The prior
+document was design-only and had no deployed codec. These are deliberate V1
+baseline corrections, not a compatibility promise to the previous draft.
+
+The executable vectors in crates/dual-protocol/tests/online_v1.rs are independent
+literal big-endian bytes for all eleven message types and both request lengths.
