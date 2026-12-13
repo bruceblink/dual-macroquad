@@ -36,7 +36,7 @@ cargo run --locked -p dual-client --release
 - `scripts`：Linux X11 虚拟窗口和虚拟 PCM 验收工具。
 - `docs`：开发路线、拆分来源和验收证据。
 
-`dual-session` 不依赖壁钟或网络；Rust + Tokio `dual-relay` 尚未建立。V1 协议和输入配对已实现，完整规则状态 V1 摘要已实现；尚未实现 Relay 报告一致性校验、连接状态机、网络传输或真实联机。
+`dual-session` 不依赖壁钟或网络；Rust + Tokio `dual-relay` 尚未建立。V1 协议和输入配对已实现，完整规则状态 V1 摘要已实现；已实现传输无关连接状态机与 Relay 报告一致性校验；尚未实现 Tokio 网络传输或真实联机。
 
 - [M3-3 会话契约](docs/SESSION.md)
 - [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)

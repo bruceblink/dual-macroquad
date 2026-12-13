@@ -1,8 +1,8 @@
 # M4-1 Online Session Contract
 
-Status: version 1 wire codec and bounded input pairing implemented. The Relay,
-online client, report agreement and transport lifecycle still require implementation
-and acceptance. This is an independent protocol, not byte-compatible with Java.
+Status: V1 wire codec, bounded input pairing, full rule-state digest and
+transport-independent Relay connection state machine implemented. Actual TCP
+transport and online client remain pending. This protocol is independent of Java.
 
 ## Scope
 
@@ -34,6 +34,7 @@ DISCONNECT(2). All other typed fields require the V1 values below.
   seed u64, arena u8, rounds-to-win u8, fixed rate u16, deadline policy u8,
   assigned side u8.
 - 0x12 READY_ACK (24 bytes): session identifier u128, generation u64.
+  Client acknowledgement and Relay barrier confirmation use the same encoding.
 - 0x13 DISCONNECT (1 byte): error code u8.
 
 Session identifier is nonzero and unique across independent online sessions.
@@ -47,8 +48,10 @@ SESSION_READY differs only by its final assigned-side byte; the rest is identica
 for both peers. Arena 0 = open, 1 = central cover; rounds-to-win is 1..=128;
 fixed rate is 60; deadline policy 1 = five seconds. V1 uses the standard rule
 spawn positions, not arbitrary remote positions. Client nonce is opaque, not
-an authentication credential. The Relay starts frame mode only after both valid
-READY_ACK messages. The handshake deadline is five seconds.
+an authentication credential. The Relay starts frame mode only after both valid READY_ACK messages and
+broadcasts READY_ACK as an explicit barrier confirmation. Clients must wait
+for this confirmation before submitting INPUT. Hello and Ready share one
+five-second handshake deadline starting when the connection pair is admitted.
 
 ## Canonical input and frame identity
 
@@ -73,7 +76,8 @@ input, and the local wall clock never advances network rules.
 While the next frame is pending, repeated identical input is idempotent and
 does not re-emit the pair. A conflicting duplicate is error 6. Stale or future
 frame is error 5. Wrong session/generation is error 3; wrong assigned side is
-error 4. These errors do not mutate buffered inputs or advance the cursor.
+error 4. The pairer rejects these errors without changing the cursor; the owning
+connection closes and discards all pending input on a protocol violation.
 Once a result commits, the previous frame is stale. The Relay does not accept
 a new frame until the current pair and agreed reports commit.
 
@@ -100,7 +104,9 @@ additionally verify score progression and match-complete against negotiated
 rounds-to-win. Generation in RESET_ACK and RESET_COMMIT must be nonzero.
 
 After advancing the paired frame, both clients report the exact same key,
-digest and terminal flag. For a terminal frame they also report ROUND_RESULT.
+digest and terminal flag. For a terminal frame each client sends ROUND_RESULT after its own FRAME_REPORT.
+The coordinator accepts round reports only from a side whose frame report was
+terminal. Exactly one win must be added to the previously confirmed score.
 The Relay commits and broadcasts FRAME_RESULT only after both reports agree;
 on terminal frames the round reports must agree before commit, and the Relay
 then sends the confirmed ROUND_RESULT. Clients must not submit a new frame
@@ -122,9 +128,10 @@ at frame zero of generation + 1. Counters never wrap.
 InputPairer implements only next-frame slots, source/key checks, pair readiness,
 explicit commit and terminal generation advance. Commit and generation advance
 are trusted internal calls after the connection layer has compared reports or
-authorized the reset. They are not public network commands. The handshake,
-report comparison, reset authorization and actual transport are not yet
-implemented by the codec or pairer.
+authorized the reset. They are not public network commands. The ConnectionSession coordinator implements the handshake, report comparison,
+score progression, reset authorization, timeout and disconnect state machine
+above this pairer. It emits ordered Delivery instructions; socket I/O, delivery
+failure handling and side-to-connection binding belong to M4-3.
 
 ## Errors and deadlines
 
@@ -142,11 +149,19 @@ Stable V1 codes:
 10. Result/digest disagreement.
 
 The first and subsequent input deadlines are five seconds; result and reset
-negotiation also use five-second deadlines per phase. A transport timeout sends
+negotiation also use five-second deadlines per phase. Duplicate messages do not
+extend any deadline. A terminal results screen may remain idle until the first
+valid RESET_REQUEST; only then does the reset-request deadline start. The
+transport must separately bound idle connections and resources. At exactly
+five seconds, the deadline has expired, even if a message arrives then. A transport timeout sends
 DISCONNECT(8), closes the session and drops its pending inputs. A rejected
-frame cannot be retried with a new identity or silently dropped. Direction and
-phase validation, error mapping and timer enforcement belong to the Relay
-connection state machine.
+frame cannot be retried with a new identity or silently dropped. The coordinator rejects server-only and out-of-phase client messages, closes
+on protocol errors, and emits exactly one disconnect instruction. It receives
+monotonic Instant values from the transport, exposes deadline() and requires
+poll(now) even without incoming data. EOF/write failures and malformed decoding
+must invoke abort with the appropriate error. The transport must enqueue every
+Delivery in order to the indicated side(s) or abort the whole session; no
+partial delivery is considered a successful online match.
 
 ## Determinism boundary and next work
 
@@ -158,8 +173,8 @@ Compare the full FrameKey, digest and terminal flag; a renderer snapshot
 alone is not complete simulation state. Matching non-cryptographic digests
 are not proof of honest clients.
 
-Next: M4-2B connection-state machine, including handshake, report
-agreement, reset authorization and timeout/disconnect tests, then Tokio Relay
+M4-2B implements and tests the connection-state machine, including real rule
+sessions exercised through in-memory encoded messages. Next: M4-3 Tokio Relay
 transport, client adapter and real two-client acceptance. No online feature
 is complete before these gates pass.
 
@@ -174,3 +189,11 @@ baseline corrections, not a compatibility promise to the previous draft.
 
 The executable vectors in crates/dual-protocol/tests/online_v1.rs are independent
 literal big-endian bytes for all eleven message types and both request lengths.
+
+## M4-2B barrier clarification
+
+READY_ACK is also a Relay-to-both barrier confirmation; without it a client
+cannot tell whether its peer finished the handshake. This changes message
+direction semantics, not bytes or version numbers; no deployed V1 client exists.
+RESET_REQUEST is also the Relay proposal. Terminal idle time is distinct from
+the reset-request negotiation timeout. Both choices are tested in memory.
