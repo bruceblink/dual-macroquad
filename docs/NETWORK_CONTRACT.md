@@ -1,8 +1,8 @@
 # M4-1 Online Session Contract
 
 Status: V1 wire codec, bounded input pairing, full rule-state digest and
-transport-independent Relay connection state machine implemented. Actual TCP
-transport and online client remain pending. This protocol is independent of Java.
+Relay connection state machine and bounded loopback Tokio TCP transport implemented.
+The Macroquad online client remains pending. This protocol is independent of Java.
 
 ## Scope
 
@@ -130,8 +130,8 @@ explicit commit and terminal generation advance. Commit and generation advance
 are trusted internal calls after the connection layer has compared reports or
 authorized the reset. They are not public network commands. The ConnectionSession coordinator implements the handshake, report comparison,
 score progression, reset authorization, timeout and disconnect state machine
-above this pairer. It emits ordered Delivery instructions; socket I/O, delivery
-failure handling and side-to-connection binding belong to M4-3.
+above this pairer. It emits ordered Delivery instructions. M4-3 maps these to two admitted
+loopback TCP connections with bounded delivery; see [RELAY.md](RELAY.md).
 
 ## Errors and deadlines
 
@@ -174,8 +174,8 @@ alone is not complete simulation state. Matching non-cryptographic digests
 are not proof of honest clients.
 
 M4-2B implements and tests the connection-state machine, including real rule
-sessions exercised through in-memory encoded messages. Next: M4-3 Tokio Relay
-transport, client adapter and real two-client acceptance. No online feature
+sessions exercised through in-memory encoded messages. M4-3 implements loopback TCP transport and real rule-session socket tests.
+Next: M4-4 Macroquad client adapter, then M4-5 actual game-client acceptance. No online feature
 is complete before these gates pass.
 
 ## Wire revision before first implementation
