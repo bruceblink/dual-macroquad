@@ -59,6 +59,11 @@ impl InputPairer {
         })
     }
 
+    /// Drop uncommitted inputs when the owning connection closes.
+    pub(super) fn discard_pending(&mut self) {
+        self.pending = [None; 2];
+    }
+
     pub const fn cursor(&self) -> FrameKey {
         self.cursor
     }

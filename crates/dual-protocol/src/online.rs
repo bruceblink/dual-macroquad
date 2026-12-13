@@ -1,6 +1,7 @@
 //! Version 1 online wire codec. Historical Java messages are separate.
 //! This module performs stateless validation, not connection authorization.
 
+pub mod connection;
 pub mod pairing;
 
 pub const PROTOCOL_VERSION: u16 = 1;
