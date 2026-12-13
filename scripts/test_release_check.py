@@ -5,7 +5,7 @@ from check_release import validate
 
 class ReleaseMetadataTests(unittest.TestCase):
     def setUp(self):
-        self.packages = {"dual-client": "0.1.0", "dual-sim": "0.1.0"}
+        self.packages = {"dual-client": "0.1.0-preview.1", "dual-sim": "0.1.0-preview.1"}
         self.locked = [
             {"name": name, "version": version}
             for name, version in self.packages.items()
@@ -13,7 +13,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         self.changelog = "# Changelog\n\n## [Unreleased]\n"
 
     def test_development_version(self):
-        self.assertEqual(validate(self.packages, self.locked, self.changelog), "0.1.0")
+        self.assertEqual(validate(self.packages, self.locked, self.changelog), "0.1.0-preview.1")
 
     def test_prepared_version(self):
         self.assertEqual(validate(
