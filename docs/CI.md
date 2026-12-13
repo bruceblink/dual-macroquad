@@ -4,7 +4,7 @@
 
 仅保留一项 Ubuntu Rust job。PR（目标 main）与 main push 分别验收，保留手动触发；不增加 Tag、定时或其他分支触发。合并前 PR CI 不替代合并后的精确 main SHA CI。
 
-触发变更：crates 下非 Markdown 文件（含构建资产及清单）、冻结回放非 Markdown 文件、在线摘要参考脚本、CI 准备脚本、Release 检查脚本及 X11 smoke 脚本、Cargo 清单/锁文件/配置、Rust 工具链、CHANGELOG 和 CI 工作流。README、docs、截图及其他不参与验收的 scripts/fixtures 文件不会单独触发。新增构建/测试依赖若位于现有触发范围之外（包括编译期引用的 Markdown），必须同步调整两个事件的路径过滤。CHANGELOG 是发行元数据例外，仍须触发 CI。
+触发变更：crates 下非 Markdown 文件（含构建资产及清单）、冻结回放非 Markdown 文件、在线摘要参考脚本、CI 准备脚本、Release 检查脚本及 X11 smoke 脚本、Cargo 清单/锁文件/配置、Rust 工具链、CHANGELOG 和 CI 工作流。README、普通 docs、截图及其他不参与验收的 scripts/fixtures 文件不会单独触发。M5-1 的打包脚本与回归测试、包内运行说明 docs/NATIVE_RUN.md、LICENSE 是实际产物输入，明确列为例外。新增构建/测试依赖若位于现有触发范围之外（包括编译期引用的 Markdown），必须同步调整两个事件的路径过滤。CHANGELOG 是发行元数据例外，仍须触发 CI。
 
 ## 执行优化
 
@@ -14,7 +14,7 @@
 
 ## 验收门禁
 
-保留原有六个具名步骤：Release 元数据与回归、Rustfmt、严格 Clippy、工作区测试与冻结回放及摘要向量、Smoke 脚本语法、原生 Release 构建。Release 规范中的精确步骤检查不变。不使用 continue-on-error 或跳过必需步骤。
+保留原有六个具名步骤：Release 元数据与回归、Rustfmt、严格 Clippy、工作区测试与冻结回放及摘要向量、Smoke 脚本语法、原生 Release 构建。Release 规范中的精确步骤检查不变。不使用 continue-on-error 或跳过必需步骤。Release 元数据步骤新增纯 Python/Git 的 12 项原生包回归；完整打包与解包 smoke 专项执行，不增加常规 Job、矩阵、缓存或产物上传。
 
 本地开发仍须按 ROADMAP 执行相关窗口/PCM smoke；CI 的语法检查不替代图形验收。不要因为文档提交未触发 CI 而把它标记为已通过 CI。
 
