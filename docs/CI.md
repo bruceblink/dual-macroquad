@@ -1,0 +1,23 @@
+# Rust CI 执行与触发规范
+
+## 范围
+
+仅保留一项 Ubuntu Rust job。PR（目标 main）与 main push 分别验收，保留手动触发；不增加 Tag、定时或其他分支触发。合并前 PR CI 不替代合并后的精确 main SHA CI。
+
+触发变更：crates 下非 Markdown 文件（含构建资产及清单）、冻结回放非 Markdown 文件、在线摘要参考脚本、CI 准备脚本、Release 检查脚本及 X11 smoke 脚本、Cargo 清单/锁文件/配置、Rust 工具链、CHANGELOG 和 CI 工作流。README、docs、截图及其他不参与验收的 scripts/fixtures 文件不会单独触发。新增构建/测试依赖若位于现有触发范围之外（包括编译期引用的 Markdown），必须同步调整两个事件的路径过滤。CHANGELOG 是发行元数据例外，仍须触发 CI。
+
+## 执行优化
+
+- 合并两个环境准备步骤，复用预装 stable、Rustfmt、Clippy 与原生音频依赖。缺少时才安装；APT 先使用当前索引安装缺失包，失败才刷新并重试。
+- 显式统一 stable 工具链，记录实际版本。单一 job 内继续复用 Cargo 构建目录。关闭 checkout 凭证持久化；10 分钟 job 超时限制失控执行。
+- 同一 ref 的旧运行继续取消。不引入额外平台矩阵、常驻任务或缓存上传；当前运行较短，尚无缓存净收益证据。
+
+## 验收门禁
+
+保留原有六个具名步骤：Release 元数据与回归、Rustfmt、严格 Clippy、工作区测试与冻结回放及摘要向量、Smoke 脚本语法、原生 Release 构建。Release 规范中的精确步骤检查不变。不使用 continue-on-error 或跳过必需步骤。
+
+本地开发仍须按 ROADMAP 执行相关窗口/PCM smoke；CI 的语法检查不替代图形验收。不要因为文档提交未触发 CI 而把它标记为已通过 CI。
+
+## 优化基线与测量
+
+2026-12-13，合并后主线 CI [49100815360](https://github.com/bruceblink/dual-macroquad/actions/runs/49100815360)（job 151038274177）实测总耗时 61 秒。原生依赖安装 7 秒，Rust 工具链安装 1 秒，Clippy 12 秒，测试 18 秒，Release 构建 17 秒。该 runner 的 pkg-config 与 stable 已预装，libasound2-dev 缺失，因此必须补装 ALSA 开发包。优化后仍须记录实际运行时间，不能保证每次节省相同时间。当前优化优先减少不必要的整次 CI 触发，而非取消编译/测试门禁。
