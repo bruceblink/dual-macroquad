@@ -17,3 +17,4 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = "deny"
+# Preview release metadata is validated in CI.\n
