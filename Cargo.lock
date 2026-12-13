@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "dual-client"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "dual-protocol",
  "dual-session",
@@ -193,11 +193,11 @@ dependencies = [
 
 [[package]]
 name = "dual-protocol"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 
 [[package]]
 name = "dual-session"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "dual-protocol",
  "dual-sim",
@@ -205,7 +205,7 @@ dependencies = [
 
 [[package]]
 name = "dual-sim"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 dependencies = [
  "dual-protocol",
 ]
