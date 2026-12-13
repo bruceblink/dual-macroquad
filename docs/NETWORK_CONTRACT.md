@@ -179,8 +179,11 @@ sessions exercised through in-memory encoded messages. M4-3 implements loopback 
 M4-4A implements the independent [V1 network client worker](NET_CLIENT.md)
 and verifies real dual-worker TCP play, including confirmation and reset.
 M4-4B integrates the worker into the actual Macroquad runtime and validates
-basic dual-window operation. Next: M4-5 full graphical match and lifecycle
-acceptance. Public networking and cross-platform determinism remain separate gates.
+basic dual-window operation. M4-5 completes local loopback three-round graphical
+match and lifecycle acceptance, including terminal digests, bilateral reset,
+rematch, pairing timeout, fresh-session reconnection and independent virtual
+PCM. See [M4-5 acceptance](acceptance/macroquad/2026-12-13-m45.md).
+Public networking and cross-platform determinism remain separate gates.
 
 ## Wire revision before first implementation
 

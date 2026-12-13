@@ -126,10 +126,15 @@ impl OnlineRuntime {
         match event {
             Event::Ready(view) | Event::Reset(view) => {
                 eprintln!(
-                    "Dual online ready: side={} generation={} frame={}",
+                    "Dual online ready: side={} generation={} frame={} session={:032x} seed={} digest={:016x} score={}:{}",
                     view.assigned_side as u8 + 1,
                     view.key.generation,
                     view.key.frame,
+                    view.key.session_id,
+                    view.snapshot.seed,
+                    view.state_digest,
+                    view.snapshot.score.player_one_wins,
+                    view.snapshot.score.player_two_wins,
                 );
                 self.clear_round(audio);
                 self.confirmed = Some(view);
@@ -142,12 +147,13 @@ impl OnlineRuntime {
                 audio.play_events(&view.snapshot.events);
                 if let Some(result) = view.snapshot.round_result {
                     eprintln!(
-                        "Dual online terminal: generation={} frame={} score={}:{} complete={}",
+                        "Dual online terminal: generation={} frame={} score={}:{} complete={} digest={:016x}",
                         view.key.generation,
                         view.key.frame,
                         result.player_one_wins(),
                         result.player_two_wins(),
                         result.match_complete(),
+                        view.state_digest,
                     );
                     self.input = LocalInput::default();
                     self.clock.reset();
@@ -250,6 +256,13 @@ impl OnlineRuntime {
 
         if reset && phase == ClientPhase::Terminal && !self.combat.lethal_freezing() {
             let result = self.worker.as_mut().expect("live worker").try_reset();
+            if result.is_ok() {
+                let key = self.confirmed.as_ref().expect("terminal view").key;
+                eprintln!(
+                    "Dual online reset requested: generation={} frame={}",
+                    key.generation, key.frame
+                );
+            }
             self.check_command(result, audio);
         }
         if active {

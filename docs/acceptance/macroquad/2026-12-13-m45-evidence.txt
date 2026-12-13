@@ -1,0 +1,61 @@
+M4-5 final full match (2026-12-13)
+    Finished `release` profile [optimized] target(s) in 0.13s
+<stdin>:16: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+ready 0 seed 13614346917653844426 score 0:0 digest 7e28b9030a8be103
+ready 1 seed 13614346917653844426 score 1:0 digest 545775970103d3a0
+ready 2 seed 13614346917653844426 score 2:0 digest d1cb3fdb1d9bfbc9
+ready 3 seed 13614346917653844427 score 0:0 digest 318e0c5b5a55a7a4
+terminal 1 frame 179 score 1:0 digest 380765d4b948192a
+PCM 1 one samples 284378 peak 23040 rms 2876.42
+PCM 1 two samples 284378 peak 23040 rms 2876.42
+terminal 2 frame 178 score 2:0 digest bd9f8e53043d389f
+PCM 2 one samples 284378 peak 23040 rms 2876.42
+PCM 2 two samples 284378 peak 23040 rms 2876.42
+terminal 3 frame 179 score 3:0 digest a1291376f6cdd1f1
+PCM 3 one samples 282176 peak 23040 rms 2887.62
+PCM 3 two samples 282176 peak 23040 rms 2887.62
+reconnected new session a4f6c589a61f0e25803a2ce04b62f695 digest 3f528ed0d8bf79d8
+Pairing timeout, fresh session identity, renewed input and local restoration: PASS
+Full three-round match, bilateral reset, rematch and per-client PCM: PASS
+Dual-window connection, disconnect and local restoration: PASS
+Evidence: /tmp/dual-m45-full-final
+
+Player 1 confirmed lifecycle:
+Dual online ready: side=1 generation=0 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=7e28b9030a8be103 score=0:0
+Dual online terminal: generation=0 frame=179 score=1:0 complete=false digest=380765d4b948192a
+Dual online reset requested: generation=0 frame=179
+Dual online ready: side=1 generation=1 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=545775970103d3a0 score=1:0
+Dual online terminal: generation=1 frame=178 score=2:0 complete=false digest=bd9f8e53043d389f
+Dual online reset requested: generation=1 frame=178
+Dual online ready: side=1 generation=2 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=d1cb3fdb1d9bfbc9 score=2:0
+Dual online terminal: generation=2 frame=179 score=3:0 complete=true digest=a1291376f6cdd1f1
+Dual online reset requested: generation=2 frame=179
+Dual online ready: side=1 generation=3 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844427 digest=318e0c5b5a55a7a4 score=0:0
+Dual online closed: Remote(PeerDisconnected)
+Dual online closed: Remote(Timeout)
+Dual online ready: side=1 generation=0 frame=0 session=a4f6c589a61f0e25803a2ce04b62f695 seed=5968188533928885441 digest=3f528ed0d8bf79d8 score=0:0
+Dual online closed: Remote(PeerDisconnected)
+
+Player 2 confirmed lifecycle:
+Dual online ready: side=2 generation=0 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=7e28b9030a8be103 score=0:0
+Dual online terminal: generation=0 frame=179 score=1:0 complete=false digest=380765d4b948192a
+Dual online reset requested: generation=0 frame=179
+Dual online ready: side=2 generation=1 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=545775970103d3a0 score=1:0
+Dual online terminal: generation=1 frame=178 score=2:0 complete=false digest=bd9f8e53043d389f
+Dual online reset requested: generation=1 frame=178
+Dual online ready: side=2 generation=2 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844426 digest=d1cb3fdb1d9bfbc9 score=2:0
+Dual online terminal: generation=2 frame=179 score=3:0 complete=true digest=a1291376f6cdd1f1
+Dual online reset requested: generation=2 frame=179
+Dual online ready: side=2 generation=3 frame=0 session=a4f6c589a61f0e25803a2ce04b62f694 seed=13614346917653844427 digest=318e0c5b5a55a7a4 score=0:0
+Dual online closed: Cancelled
+Dual online ready: side=2 generation=0 frame=0 session=a4f6c589a61f0e25803a2ce04b62f695 seed=5968188533928885441 digest=3f528ed0d8bf79d8 score=0:0
+Dual online closed: Cancelled
+
+Basic smoke:
+    Finished `release` profile [optimized] target(s) in 0.10s
+<stdin>:16: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+ready ((639.3728813559322, 619.4915254237288), (639.3469387755102, 102.04081632653062)) ((639.3728813559322, 619.4915254237288), (639.3469387755102, 102.04081632653062))
+moved-one ((947.3728813559322, 619.4915254237288), (639.3469387755102, 102.04081632653062)) ((947.3728813559322, 619.4915254237288), (639.3469387755102, 102.04081632653062))
+moved-two ((947.3728813559322, 619.4915254237288), (331.3469387755102, 102.04081632653062)) ((947.3728813559322, 619.4915254237288), (331.3469387755102, 102.04081632653062))
+Dual-window connection, disconnect and local restoration: PASS
+Evidence: /tmp/dual-m45-basic-final

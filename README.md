@@ -34,7 +34,7 @@ cargo run --locked -p dual-client --release
 
 在两个客户端分别按 5，或在模式菜单选择 CONNECT ONLINE (LOCALHOST)。默认地址为 127.0.0.1:4100，可通过 DUAL_RELAY_ADDR 指定其他非零回环端口。双方均使用 WASD/方向键、鼠标、Z/X 或左右鼠标键控制 Relay 分配的玩家侧。联机中无本地暂停和单方重置；终局双方均按 R 申请下一回合或再战。Escape、Tab 或 LEAVE 返回原本地模式。配对等待与阶段超时由 Relay 限制，关闭后须显式重新连接。
 
-本机双窗口移动同步、断线和返回本地模式已通过 Linux X11 虚拟窗口验收；完整双窗口比赛仍需 M4-5 验收。不可用于公网部署。
+Linux X11 环境下，两个真实游戏进程已通过本机回环联机完整三回合、双方重置、再战、配对超时及重新连接验收。两个独立虚拟 PCM 输出已验证。公网与跨平台实机尚未验收；不可用于公网部署。
 
 ## 实际运行界面
 
@@ -44,7 +44,9 @@ cargo run --locked -p dual-client --release
 
 ![本机联机 Player 1 视图](docs/acceptance/macroquad/2026-12-13-m44b-online-p1.png)
 
-这些截图来自 Linux X11 虚拟窗口的 Rust Release 客户端；不代表 macOS、Windows 实机或完整联机比赛验收。
+![联机第三回合结算](docs/acceptance/macroquad/2026-12-13-m45-round3-p1.png)
+
+这些截图来自 Linux X11 虚拟窗口的 Rust Release 客户端；不代表 macOS、Windows 实机或公网联机验收。
 
 ## 项目结构
 
@@ -58,13 +60,14 @@ cargo run --locked -p dual-client --release
 - `scripts`：Linux X11 虚拟窗口和虚拟 PCM 验收工具。
 - `docs`：开发路线、拆分来源和验收证据。
 
-`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 与 `dual-net-client` 已通过本机回环双 worker TCP 规则同步及再战测试；Macroquad 窗口已接入 worker，完成真实双窗口连接、双方移动和退出/断线 smoke。完整双窗口比赛及公网联机尚未验收。
+`dual-session` 不依赖壁钟或网络。Rust + Tokio `dual-relay` 与 `dual-net-client` 已通过本机回环双 worker TCP 规则同步及再战测试；Macroquad 窗口已接入 worker，并通过真实双窗口完整比赛、重置、再战、配对超时及断线恢复 smoke。公网联机与跨架构确定性仍未验收。
 
 - [M3-3 会话契约](docs/SESSION.md)
 - [M4-1 联机会话契约](docs/NETWORK_CONTRACT.md)
 - [M4-2A 规则状态摘要规范](docs/STATE_DIGEST.md)
 - [M4-3 Relay 传输及运行边界](docs/RELAY.md)
 - [M4-4A 网络客户端 Worker 规范](docs/NET_CLIENT.md)
+- [M4-5 双窗口完整比赛验收](docs/acceptance/macroquad/2026-12-13-m45.md)
 
 ## 验证
 
@@ -83,9 +86,10 @@ bash scripts/smoke-local-x11.sh /tmp/dual-local-smoke
 bash scripts/smoke-lethal-x11.sh /tmp/dual-lethal-smoke
 bash scripts/smoke-feedback-x11.sh /tmp/dual-feedback-smoke
 bash scripts/smoke-online-x11.sh /tmp/dual-online-smoke
+bash scripts/smoke-online-x11.sh /tmp/dual-online-match --full-match
 ```
 
-输入、PCM 与双窗口联机 smoke 具有自动断言；窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
+输入、PCM 与双窗口联机 smoke 具有自动断言。完整联机模式校验双方终局帧、比分、状态摘要、重置授权、新会话身份和独立音频；脚本还需要 parec、pactl。窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
 
 ## 版本与发行
 
