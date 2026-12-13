@@ -104,9 +104,21 @@ python3 -B scripts/package_native.py verify /tmp/dual-native-dev
 
 M5-2A 新增 [Linux ABI 与第三方源码审计](docs/NATIVE_AUDIT.md)，对可信开发包重新核验 ELF 符号上限与锁定源码；默认新宿主构建的旧包曾因 GLIBC_2.43 未通过。M5-2B 的 [Ubuntu 22.04 ABI 基线](docs/LINUX_BASELINE.md) 已在独立旧用户态构建，两实际 ELF 最高 GLIBC 符号版本 2.34，并通过另一套 22.04 用户态完整联机/虚拟 PCM 验收。M5-2C 新增 [许可证与对应源码证据](docs/LICENSE_EVIDENCE.md)，已补充 dasp_sample 0.11.0 精确上游原始通知；quad-rand 0.2.3 通知缺项仍阻塞发行。许可证审核仍待完成。
 
+## macOS Apple Silicon 开发包
+
+M5-3A 已实现 [macOS 原生 App Bundle 契约](docs/MACOS_PACKAGING.md)，候选部署目标 macOS 13.0。在原生 Apple Silicon Mac 上使用：
+
+~~~bash
+SHA="$(git rev-parse HEAD)"
+python3 -B scripts/package_macos.py build --revision "$SHA" --out /tmp/dual-macos-dev
+python3 -B scripts/package_macos.py verify /tmp/dual-macos-dev --expected-revision "$SHA" --native
+~~~
+
+仅 Linux 结构测试已通过，尚未完成实际 Mac 构建、Apple 原生验签或启动。开发包使用本地 ad-hoc 签名，不是 Developer ID、公证或正式发行。
+
 ## 版本与发行
 
-当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前仅提供源码构建路径，不承诺已经验收的 macOS、Windows 安装包或容器镜像。
+当前处于开发阶段。Cargo package 版本不代表已发布版本；正式发行以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。当前提供源码构建及开发包工具，不承诺已经验收的 macOS、Windows 安装包或容器镜像。
 
 - [变更记录](CHANGELOG.md)
 - [构建与部署手册](docs/DEPLOYMENT.md)
