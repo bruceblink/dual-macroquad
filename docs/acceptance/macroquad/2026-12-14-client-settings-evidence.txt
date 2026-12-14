@@ -1,0 +1,139 @@
+Baseline main: 5d73c52ce78da3253d3b2485c45df711c22b4265
+
+Feedback PCM:
+active samples 293198 peak 23040 rms 2832.82
+muted samples 233680 peak 0 rms 0.0
+restored-muted samples 233672 peak 0 rms 0.0
+restored-active samples 233682 peak 23040 rms 3173.13
+PCM assertions passed; inspect screenshots in /tmp/dual-settings-feedback.
+
+Saved mute:
+dual-settings-v1
+volume=0
+
+Saved restoration:
+dual-settings-v1
+volume=100
+
+Input:
+    Finished `release` profile [optimized] target(s) in 0.14s
+initial (639.5, 639.5)
+moved (903.5, 375.5)
+before-focus (639.5, 639.5)
+resumed-held (639.5, 639.5)
+fresh-press (884.5, 395.5)
+Focus, concurrent movement, ammo and paused-frame pixel assertions passed.
+Captured input smoke evidence in /tmp/dual-settings-input. Inspect screenshots for visible pause and movement.
+
+Local and lethal screenshot capture:
+    Finished `release` profile [optimized] target(s) in 0.10s
+Window 2097158
+  Position: 0,0 (screen: 0)
+  Geometry: 1280x720
+Window 2097158
+  Position: 0,0 (screen: 0)
+  Geometry: 1280x720
+Captured screenshots in /tmp/dual-settings-local. Inspect images to verify state; capture alone is not a pass.
+    Finished `release` profile [optimized] target(s) in 0.06s
+Captured lethal transition in /tmp/dual-settings-lethal. Review images for freeze, score, fade and next round.
+
+Online full-match:
+ready 0 seed 17413961012228467169 score 0:0 digest 20a8fb80d1c30d1c
+ready 1 seed 17413961012228467169 score 1:0 digest 4a7a3eecdb4b1a7f
+ready 2 seed 17413961012228467169 score 2:0 digest 744b8258e4d327e2
+ready 3 seed 17413961012228467170 score 0:0 digest ec954ac24ca49015
+terminal 1 frame 178 score 1:0 digest f4da891d6e8e11d7
+PCM 1 one samples 282660 peak 23040 rms 2885.15
+PCM 1 two samples 282888 peak 23040 rms 2883.98
+terminal 2 frame 181 score 2:0 digest 7988e40a2adbd41a
+PCM 2 one samples 280874 peak 23040 rms 2894.3
+PCM 2 two samples 281280 peak 23040 rms 2892.21
+terminal 3 frame 180 score 3:0 digest 5261b6859f03e410
+PCM 3 one samples 292618 peak 23040 rms 2835.63
+PCM 3 two samples 291052 peak 23040 rms 2843.25
+reconnected new session a2103140ceb513f8da85252df64cb764 digest f7500f7605173fc4
+Pairing timeout, fresh session identity, renewed input and local restoration: PASS
+Full three-round match, bilateral reset, rematch and per-client PCM: PASS
+Dual-window connection, disconnect and local restoration: PASS
+Evidence: /tmp/dual-settings-online
+
+Confirmed lifecycle (both sides):
+/tmp/dual-settings-online/one.log:Dual online ready: side=1 generation=0 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=20a8fb80d1c30d1c score=0:0
+/tmp/dual-settings-online/one.log:Dual online terminal: generation=0 frame=178 score=1:0 complete=false digest=f4da891d6e8e11d7
+/tmp/dual-settings-online/one.log:Dual online reset requested: generation=0 frame=178
+/tmp/dual-settings-online/one.log:Dual online ready: side=1 generation=1 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=4a7a3eecdb4b1a7f score=1:0
+/tmp/dual-settings-online/one.log:Dual online terminal: generation=1 frame=181 score=2:0 complete=false digest=7988e40a2adbd41a
+/tmp/dual-settings-online/one.log:Dual online reset requested: generation=1 frame=181
+/tmp/dual-settings-online/one.log:Dual online ready: side=1 generation=2 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=744b8258e4d327e2 score=2:0
+/tmp/dual-settings-online/one.log:Dual online terminal: generation=2 frame=180 score=3:0 complete=true digest=5261b6859f03e410
+/tmp/dual-settings-online/one.log:Dual online reset requested: generation=2 frame=180
+/tmp/dual-settings-online/one.log:Dual online ready: side=1 generation=3 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467170 digest=ec954ac24ca49015 score=0:0
+/tmp/dual-settings-online/one.log:Dual online closed: Remote(PeerDisconnected)
+/tmp/dual-settings-online/one.log:Dual online closed: Remote(Timeout)
+/tmp/dual-settings-online/one.log:Dual online ready: side=1 generation=0 frame=0 session=a2103140ceb513f8da85252df64cb764 seed=14487286419052254623 digest=f7500f7605173fc4 score=0:0
+/tmp/dual-settings-online/one.log:Dual online closed: Remote(PeerDisconnected)
+/tmp/dual-settings-online/two.log:Dual online ready: side=2 generation=0 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=20a8fb80d1c30d1c score=0:0
+/tmp/dual-settings-online/two.log:Dual online terminal: generation=0 frame=178 score=1:0 complete=false digest=f4da891d6e8e11d7
+/tmp/dual-settings-online/two.log:Dual online reset requested: generation=0 frame=178
+/tmp/dual-settings-online/two.log:Dual online ready: side=2 generation=1 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=4a7a3eecdb4b1a7f score=1:0
+/tmp/dual-settings-online/two.log:Dual online terminal: generation=1 frame=181 score=2:0 complete=false digest=7988e40a2adbd41a
+/tmp/dual-settings-online/two.log:Dual online reset requested: generation=1 frame=181
+/tmp/dual-settings-online/two.log:Dual online ready: side=2 generation=2 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467169 digest=744b8258e4d327e2 score=2:0
+/tmp/dual-settings-online/two.log:Dual online terminal: generation=2 frame=180 score=3:0 complete=true digest=5261b6859f03e410
+/tmp/dual-settings-online/two.log:Dual online reset requested: generation=2 frame=180
+/tmp/dual-settings-online/two.log:Dual online ready: side=2 generation=3 frame=0 session=a2103140ceb513f8da85252df64cb763 seed=17413961012228467170 digest=ec954ac24ca49015 score=0:0
+/tmp/dual-settings-online/two.log:Dual online closed: Cancelled
+/tmp/dual-settings-online/two.log:Dual online ready: side=2 generation=0 frame=0 session=a2103140ceb513f8da85252df64cb764 seed=14487286419052254623 digest=f7500f7605173fc4 score=0:0
+/tmp/dual-settings-online/two.log:Dual online closed: Cancelled
+
+Rust workspace test results:
+running 81 tests
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.40s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 12 tests
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.04s
+running 10 tests
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 36 tests
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Cross-target checks:
+/tmp/dual-settings-aarch64-apple-darwin.log
+    Checking dual-session v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-session)
+    Checking dual-net-client v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-net-client)
+    Checking dual-client v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-client)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.67s
+/tmp/dual-settings-x86_64-pc-windows-msvc.log
+    Checking dual-session v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-session)
+    Checking dual-net-client v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-net-client)
+    Checking dual-client v0.1.0-preview.1 (/workspace/dual-macroquad-settings/crates/dual-client)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.14s

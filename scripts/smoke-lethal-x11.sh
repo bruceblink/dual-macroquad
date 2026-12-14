@@ -7,6 +7,8 @@ if [[ $# -eq 0 ]]; then
     set -- "$(mktemp -d -t dual-lethal-smoke.XXXXXX)"
 fi
 export LIBGL_ALWAYS_SOFTWARE=1
+# Keep test processes independent of actual user preferences.
+export DUAL_SETTINGS_PATH=""
 if [[ "$1" != "--inside-xvfb" ]]; then
     out="$(realpath -m "$1")"
     mkdir -p "$out"

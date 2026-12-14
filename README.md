@@ -18,6 +18,8 @@ cargo run --locked -p dual-client --release
 
 打开 MODES / TAB 或按 Tab 选择模式；START / Enter 确认；BACK / Escape 或 Tab 返回。1、2、3 为三档人机，4 为本地双人，M 为演示。C 切换场地，P 暂停，O 打开设置，R 重置或进入下一回合。玩家一使用 WASD 或方向键移动，鼠标瞄准，Z / 左键使用短弓，X / 右键蓄力长弓。玩家二使用 IJKL 移动，TFGH 瞄准，B / V 攻击。
 
+按 O 打开设置后，音量支持静音、50% 和 100%；实际修改后保存到用户配置目录，重启恢复。本地联机继承该客户端的音量，不同步到对方。配置路径、异常行为、备份与复位见 [客户端音量设置](docs/SETTINGS.md)。
+
 ## 本机联机（开发原型）
 
 启动 Relay：
@@ -89,7 +91,7 @@ bash scripts/smoke-online-x11.sh /tmp/dual-online-smoke
 bash scripts/smoke-online-x11.sh /tmp/dual-online-match --full-match
 ```
 
-输入、PCM 与双窗口联机 smoke 具有自动断言。完整联机模式校验双方终局帧、比分、状态摘要、重置授权、新会话身份和独立音频；脚本还需要 parec、pactl。窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
+输入、PCM 与双窗口联机 smoke 具有自动断言。反馈 smoke 额外验证静音持久化、客户端重启后仍静音及恢复声音；其他 smoke 禁用真实用户设置。完整联机模式校验双方终局帧、比分、状态摘要、重置授权、新会话身份和独立音频；脚本还需要 parec、pactl。窗口截图仍需人工检查。macOS、Windows 实机和物理音频仍需验收。
 
 ## Linux 原生开发包
 

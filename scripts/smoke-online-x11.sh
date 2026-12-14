@@ -24,6 +24,8 @@ else
     bin_dir="$root/target/release"
 fi
 export LIBGL_ALWAYS_SOFTWARE=1
+# Keep test processes independent of actual user preferences.
+export DUAL_SETTINGS_PATH=""
 pids=()
 recorders=()
 pulse_runtime=""

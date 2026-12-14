@@ -133,6 +133,17 @@ impl ClientRuntime {
         }
     }
 
+    pub(super) fn with_audio_settings(audio_settings: AudioSettings) -> Self {
+        Self {
+            audio_settings,
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn audio_settings(&self) -> AudioSettings {
+        self.audio_settings
+    }
+
     pub(super) fn ui_state(&self) -> UiState {
         UiState {
             paused: self.paused,
@@ -407,6 +418,30 @@ mod tests {
         }
         assert!(runtime.view().hud.round_countdown.is_none());
         assert_eq!(runtime.session.simulation().frame(), 0);
+    }
+
+    #[test]
+    fn restored_audio_preferences_reach_local_and_online_runtime() {
+        let settings = AudioSettings::from_percent(0).unwrap();
+        let mut runtime = ClientRuntime::with_audio_settings(settings);
+        let mut audio = RecordingAudio::default();
+        frame(&mut runtime, &mut audio, None, 0.0);
+        assert_eq!(runtime.audio_settings(), settings);
+        assert_eq!(runtime.view().hud.audio_volume_label, "Muted");
+        assert_eq!(audio.volume, 0.0);
+        assert_eq!(runtime.suspend_for_online(&mut audio), settings);
+        frame(&mut runtime, &mut audio, Some(Command::OpenSettings), 0.0);
+        frame(
+            &mut runtime,
+            &mut audio,
+            Some(Command::Settings(SettingsAction::IncreaseVolume)),
+            0.0,
+        );
+        assert_eq!(
+            runtime.audio_settings(),
+            AudioSettings::from_percent(50).unwrap()
+        );
+        assert_eq!(audio.volume, 0.5);
     }
 
     #[test]

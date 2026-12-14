@@ -5,6 +5,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 export LIBGL_ALWAYS_SOFTWARE=1
+# Keep test processes independent of actual user preferences.
+export DUAL_SETTINGS_PATH=""
 if [[ $# -eq 0 ]]; then
     set -- "$(mktemp -d -t dual-x11-smoke.XXXXXX)"
 fi
