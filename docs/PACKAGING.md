@@ -15,7 +15,7 @@ python3 -B scripts/package_native.py verify /tmp/dual-native-dev
 
 依赖已下载时可加 --offline。构建流程从指定 Git commit 取得 git archive，重建并核对完整 Git tree，再在独立临时目录从该快照执行锁文件约束的 Cargo Release 构建。显式目标为 x86_64-unknown-linux-gnu；非对应原生宿主拒绝。现有工作区或 target 中的未提交改动、旧可执行文件不作为构建输入。工具链、原生依赖和宿主仍影响产物；这不是容器化或完全可复现构建。
 
-输出文件以 dual-dev-vVERSION-SHA12-linux-x86_64-gnu 为共同前缀：一个二进制 tar.gz、一个 -source.tar.gz 以及 SHA256SUMS。二进制包内包含 bin/dual-client、bin/dual-relay（0755），LICENSE、RUN.md、BUILD.json、DEPENDENCIES.json（0644）。tar/gzip 固定成员顺序、权限和时间戳。源码包是对应 Git archive，不含第三方源码镜像。
+VERSION 使用 check_release.py 的单一 SemVer 核心及可选 prerelease 语法（不含 build metadata）；归档名保留完整版本。校验同时回读源码 workspace、Cargo.lock 与 CHANGELOG，拒绝改名伪装版本。输出文件以 dual-dev-vVERSION-SHA12-linux-x86_64-gnu 为共同前缀：一个二进制 tar.gz、一个 -source.tar.gz 以及 SHA256SUMS。二进制包内包含 bin/dual-client、bin/dual-relay（0755），LICENSE、RUN.md、BUILD.json、DEPENDENCIES.json（0644）。tar/gzip 固定成员顺序、权限和时间戳。源码包是对应 Git archive，不含第三方源码镜像。
 
 BUILD.json schema 1 记录版本、完整 commit/tree、目标、工具链、Cargo.lock SHA-256、源码包 SHA-256、构建命令（临时 target-dir 不记录）、宿主 GNU libc、两二进制的直接 DT_NEEDED 库与 GLIBC 符号版本、每个有效载荷的哈希和大小。DEPENDENCIES.json 记录 Cargo 解析的该目标非 workspace 包名称、版本、来源及许可证元数据（包含构建/测试依赖，不能等同 SBOM 或完成许可证审核）。
 

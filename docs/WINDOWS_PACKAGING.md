@@ -31,7 +31,7 @@ python -B scripts/package_windows.py verify $out --expected-revision $sha
 
 依赖全部下载后可加 --offline。构建从指定 Git commit 生成精确源码归档，重建 Git tree 后解包到独立临时目录，执行锁定的 Cargo Release build，显式 MSVC 目标与链接器。以 CARGO_ENCODED_RUSTFLAGS 设置 -C target-feature=+crt-static，目标是不额外分发 MSVC 可再发行运行库；这是编译策略，不是免除所有系统 DLL 或已验证的静态链接结论。实际 PE 导入表继续检查，原生加载仍需专项验收。工具不包含系统 DLL，也不从互联网下载单独 DLL。
 
-输出文件前缀 dual-dev-vVERSION-SHA12-windows-x64-msvc。包含一个二进制 ZIP、一个精确 Git -source.tar.gz 和 SHA256SUMS。ZIP 中的内容固定：
+VERSION 使用与 Linux/macOS 相同的项目 SemVer 核心及可选 prerelease 语法（不含 build metadata）；校验回读源码 workspace、Cargo.lock 和 CHANGELOG。输出文件前缀 dual-dev-vVERSION-SHA12-windows-x64-msvc。包含一个二进制 ZIP、一个精确 Git -source.tar.gz 和 SHA256SUMS。ZIP 中的内容固定：
 
 ~~~text
 dual-dev-vVERSION-SHA12-windows-x64-msvc/

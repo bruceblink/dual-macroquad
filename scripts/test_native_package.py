@@ -18,7 +18,21 @@ def fake_elf():
     return bytes(data)
 
 
+def workspace_fixture(repo, version):
+    # Exact source metadata in every synthetic archive; no Cargo invocation.
+    member = repo / "crates/a"
+    member.mkdir(parents=True, exist_ok=True)
+    (repo / "Cargo.toml").write_bytes(b'[workspace]\nmembers = ["crates/a"]\n')
+    (member / "Cargo.toml").write_bytes(
+        f'[package]\nname = "fixture"\nversion = "{version}"\n'.encode())
+    (repo / "Cargo.lock").write_bytes(
+        f'version = 4\n\n[[package]]\nname = "fixture"\nversion = "{version}"\n'.encode())
+    (repo / "CHANGELOG.md").write_bytes(b"# Changelog\n\n## [Unreleased]\n")
+
+
 class NativePackageTests(unittest.TestCase):
+    version = "0.1.0"
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -28,12 +42,12 @@ class NativePackageTests(unittest.TestCase):
         self.out = self.root / "out"
         self.out.mkdir()
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
-        (self.repo / "Cargo.lock").write_text("version = 4\n")
+        workspace_fixture(self.repo, self.version)
         (self.repo / "LICENSE").write_text("test license\n")
         (self.repo / "docs").mkdir()
         (self.repo / "docs/NATIVE_RUN.md").write_text("Run fixture\n")
         nested = self.repo / "crates" / "a"
-        nested.mkdir(parents=True)
+        nested.mkdir(parents=True, exist_ok=True)
         (nested / "run.sh").write_text("echo fixture\n")
         (nested / "run.sh").chmod(0o755)
         (self.repo / "crates.md").write_text("sort boundary\n")
@@ -42,7 +56,7 @@ class NativePackageTests(unittest.TestCase):
                         "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], cwd=self.repo, check=True)
         self.revision = p.run(["git", "rev-parse", "HEAD"], self.repo).strip()
         self.tree = p.run(["git", "rev-parse", "HEAD^{tree}"], self.repo).strip()
-        self.name = f"dual-dev-v0.1.0-{self.revision[:12]}-linux-x86_64-gnu"
+        self.name = f"dual-dev-v{self.version}-{self.revision[:12]}-linux-x86_64-gnu"
         self.bundle = self.out / (self.name + ".tar.gz")
         self.source = self.out / (self.name + "-source.tar.gz")
         p.write_gzip(self.source, p.run(["git", "archive", "--format=tar", "HEAD"],
@@ -55,7 +69,7 @@ class NativePackageTests(unittest.TestCase):
         }
         self.info = {
             "schema": 1, "kind": "development", "publication_authorized": False,
-            "version": "0.1.0", "revision": self.revision, "tree": self.tree,
+            "version": self.version, "revision": self.revision, "tree": self.tree,
             "target": p.TARGET,
             "cargo_lock_sha256": p.digest((self.repo / "Cargo.lock").read_bytes()),
             "source_archive": {"name": self.source.name, "sha256": p.digest(self.source.read_bytes())},
@@ -74,6 +88,24 @@ class NativePackageTests(unittest.TestCase):
         p.archive_payload(self.bundle, self.name,
                           {**self.files, "BUILD.json": p.json_bytes(self.info)})
         self.sums()
+
+    def test_prerelease_archive_and_renamed_version(self):
+        self.version = "0.1.0-preview.1"
+        self.setUp()
+        self.assertEqual(p.verify(self.out)["version"], self.version)
+        # Rename both archives and regenerate metadata + hashes; source
+        # manifests still say preview.1, so the verifier must reject.
+        old_bundle, old_source = self.bundle, self.source
+        self.name = self.name.replace("preview.1", "preview.2")
+        self.bundle = self.out / (self.name + ".tar.gz")
+        self.source = self.out / (self.name + "-source.tar.gz")
+        old_source.rename(self.source)
+        old_bundle.unlink()
+        self.info["version"] = "0.1.0-preview.2"
+        self.info["source_archive"]["name"] = self.source.name
+        self.repack()
+        with self.assertRaisesRegex(ValueError, "source workspace version mismatch"):
+            p.verify(self.out)
 
     def test_valid_bundle_and_normalized_archive(self):
         before = self.bundle.read_bytes()

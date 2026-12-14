@@ -242,6 +242,8 @@ def verify(directory, expected_revision):
             member = archive.getmember(p)
             if not member.isfile() or native.digest(archive.extractfile(member).read()) != digest:
                 raise ValueError(f"source payload mismatch: {p}")
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+        native.verify_source_version(archive, info["version"])
     return info
 
 

@@ -9,7 +9,21 @@ import tomllib
 import json
 from pathlib import Path
 
-VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?")
+# Single project version grammar for metadata and every development package.
+# SemVer core plus optional prerelease; build metadata is intentionally excluded
+# from this repository's release/file-name contract. Numeric identifiers may
+# not have leading zeroes; all identifiers are ASCII.
+CORE_VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+PRERELEASE_ID = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+VERSION_PATTERN = rf"{CORE_VERSION_PATTERN}(?:-{PRERELEASE_ID}(?:\.{PRERELEASE_ID})*)?"
+VERSION = re.compile(VERSION_PATTERN)
+
+
+def version_core(value):
+    if not VERSION.fullmatch(value):
+        raise ValueError(f"invalid release version: {value}")
+    return value.split("-", 1)[0]
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -20,8 +34,7 @@ def validate(packages, locked, changelog, requested=None):
     if len(versions) != 1:
         raise ValueError(f"workspace version mismatch: {packages}")
     version = versions.pop()
-    if not VERSION.fullmatch(version):
-        raise ValueError(f"invalid release version: {version}")
+    version_core(version)
     for name, current in packages.items():
         entries = [
             item["version"] for item in locked

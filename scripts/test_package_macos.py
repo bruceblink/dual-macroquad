@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import package_macos as m
 import package_native as n
+from test_native_package import workspace_fixture
 
 
 def fake_macho(cpu=0x100000c, system=1, minos=0xd0000, libs=(), rpath=False, signed=True):
@@ -84,6 +85,8 @@ class MachoTests(unittest.TestCase):
 
 
 class BundleTests(unittest.TestCase):
+    version = "0.1.0"
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -95,7 +98,7 @@ class BundleTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         (self.repo / "docs").mkdir()
         (self.repo / "docs/MACOS_RUN.md").write_text("fixture run\n")
-        (self.repo / "Cargo.lock").write_text("version = 4\n")
+        workspace_fixture(self.repo, self.version)
         (self.repo / "LICENSE").write_text("fixture license\n")
         subprocess.run(["git", "add", "."], cwd=self.repo, check=True)
         subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
@@ -103,19 +106,19 @@ class BundleTests(unittest.TestCase):
                        cwd=self.repo, check=True)
         self.revision = n.run(["git", "rev-parse", "HEAD"], self.repo).strip()
         self.tree = n.run(["git", "rev-parse", "HEAD^{tree}"], self.repo).strip()
-        self.name = f"dual-dev-v0.1.0-{self.revision[:12]}-macos-arm64"
+        self.name = f"dual-dev-v{self.version}-{self.revision[:12]}-macos-arm64"
         self.bundle = self.out / (self.name + ".tar.gz")
         self.source = self.out / (self.name + "-source.tar.gz")
         n.write_gzip(self.source, n.run(["git", "archive", "--format=tar", "HEAD"],
                                         self.repo, binary=True))
         self.files = {**{p: fake_macho() for p in m.BINARIES},
-                      m.PLIST: plistlib.dumps(m.info_plist("0.1.0")),
+                      m.PLIST: plistlib.dumps(m.info_plist(self.version)),
                       m.RESOURCES[0]: (self.repo / "LICENSE").read_bytes(),
                       m.RESOURCES[1]: (self.repo / "docs/MACOS_RUN.md").read_bytes(),
                       m.SEAL: plistlib.dumps({"files2": {}}),
                       "DEPENDENCIES.json": b"[]\n"}
         self.info = {
-            "schema": 1, "kind": "development", "version": "0.1.0", "revision": self.revision,
+            "schema": 1, "kind": "development", "version": self.version, "revision": self.revision,
             "tree": self.tree, "target": m.TARGET, "deployment_target": m.MINIMUM,
             "cargo_lock_sha256": n.digest((self.repo / "Cargo.lock").read_bytes()),
             "source_archive": {"name": self.source.name, "sha256": n.digest(self.source.read_bytes())},
@@ -136,6 +139,26 @@ class BundleTests(unittest.TestCase):
                                   for p, b in self.files.items()}
         m.write_bundle(self.bundle, self.name, {**self.files, "BUILD.json": n.json_bytes(self.info)})
         self.sums()
+
+    def test_prerelease_archive_plist_and_renamed_version(self):
+        self.version = "0.1.0-preview.1"
+        self.setUp()
+        plist = plistlib.loads(self.files[m.PLIST])
+        self.assertEqual(plist["CFBundleShortVersionString"], "0.1.0")
+        self.assertEqual(plist["DualDevelopmentVersion"], self.version)
+        self.assertEqual(m.verify(self.out, self.revision)["version"], self.version)
+        old_bundle, old_source = self.bundle, self.source
+        self.name = self.name.replace("preview.1", "preview.2")
+        self.bundle = self.out / (self.name + ".tar.gz")
+        self.source = self.out / (self.name + "-source.tar.gz")
+        old_source.rename(self.source)
+        old_bundle.unlink()
+        self.info["version"] = "0.1.0-preview.2"
+        self.info["source_archive"]["name"] = self.source.name
+        self.files[m.PLIST] = plistlib.dumps(m.info_plist(self.info["version"]))
+        self.repack(refresh=True)
+        with self.assertRaisesRegex(ValueError, "source workspace version mismatch"):
+            m.verify(self.out, self.revision)
 
     def test_valid_structure_and_normalized_archive(self):
         before = self.bundle.read_bytes()

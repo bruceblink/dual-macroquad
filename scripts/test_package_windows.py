@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import package_native as n
+from test_native_package import workspace_fixture
 import package_windows as w
 
 
@@ -124,6 +125,8 @@ class PETests(unittest.TestCase):
 
 
 class BundleTests(unittest.TestCase):
+    version = "0.1.0"
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -136,13 +139,13 @@ class BundleTests(unittest.TestCase):
         (self.repo/"docs").mkdir()
         (self.repo/"docs/WINDOWS_RUN.md").write_bytes(b"fixture run\n")
         (self.repo/"LICENSE").write_bytes(b"fixture license\n")
-        (self.repo/"Cargo.lock").write_bytes(b"version = 4\n")
+        workspace_fixture(self.repo, self.version)
         subprocess.run(["git","add","."],cwd=self.repo,check=True)
         subprocess.run(["git","-c","user.name=Fixture","-c","user.email=fixture@example.invalid",
                         "-c","commit.gpgsign=false","commit","-qm","fixture"],cwd=self.repo,check=True)
         self.rev=n.run(["git","rev-parse","HEAD"],self.repo).strip()
         self.tree=n.run(["git","rev-parse","HEAD^{tree}"],self.repo).strip()
-        self.name=f"dual-dev-v0.1.0-{self.rev[:12]}-windows-x64-msvc"
+        self.name=f"dual-dev-v{self.version}-{self.rev[:12]}-windows-x64-msvc"
         self.bundle=self.out/(self.name+".zip")
         self.source=self.out/(self.name+"-source.tar.gz")
         n.write_gzip(self.source,n.run(["git","archive","--format=tar","HEAD"],self.repo,binary=True))
@@ -150,7 +153,7 @@ class BundleTests(unittest.TestCase):
                     "LICENSE":(self.repo/"LICENSE").read_bytes(),
                     "RUN.md":(self.repo/"docs/WINDOWS_RUN.md").read_bytes(),
                     "DEPENDENCIES.json":b"[]\n"}
-        self.info={"schema":1,"kind":"development","target":w.TARGET,"version":"0.1.0",
+        self.info={"schema":1,"kind":"development","target":w.TARGET,"version":self.version,
                    "revision":self.rev,"tree":self.tree,
                    "cargo_lock_sha256":n.digest((self.repo/"Cargo.lock").read_bytes()),
                    "source_archive":{"name":self.source.name,"sha256":n.digest(self.source.read_bytes())},
@@ -167,6 +170,22 @@ class BundleTests(unittest.TestCase):
             self.info["files"]={p:{"sha256":n.digest(b),"bytes":len(b)} for p,b in self.files.items()}
         w.write_bundle(self.bundle,self.name,{**self.files,"BUILD.json":n.json_bytes(self.info)})
         self.sums()
+
+    def test_prerelease_archive_and_renamed_version(self):
+        self.version = "0.1.0-preview.1"
+        self.setUp()
+        self.assertEqual(w.verify(self.out, self.rev)["version"], self.version)
+        old_bundle, old_source = self.bundle, self.source
+        self.name = self.name.replace("preview.1", "preview.2")
+        self.bundle = self.out / (self.name + ".zip")
+        self.source = self.out / (self.name + "-source.tar.gz")
+        old_source.rename(self.source)
+        old_bundle.unlink()
+        self.info["version"] = "0.1.0-preview.2"
+        self.info["source_archive"]["name"] = self.source.name
+        self.repack(True)
+        with self.assertRaisesRegex(ValueError, "source workspace version mismatch"):
+            w.verify(self.out, self.rev)
 
     def test_normalized_valid_bundle(self):
         old=self.bundle.read_bytes()

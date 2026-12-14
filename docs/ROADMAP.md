@@ -17,7 +17,7 @@
 
 ## 当前发布状态
 
-截至 2026-12-14，六个 workspace crate 的版本准备目标为 `0.1.0-preview.1`。本版本作为开发预览发布候选，覆盖 Linux CI、Linux 本机联机、跨目标结构检查及现有本地游戏证据；不宣称公网联机、macOS/Windows 原生运行、可信签名或稳定支持。M5-4A 已合并，M5-3B、M5-4B 原生专项和许可证审核仍是发行边界。发布治理不替代功能阶段验收。
+截至 2026-12-14，六个 workspace crate 的版本准备目标为 `0.1.0-preview.1`。本版本作为开发预览发布候选，覆盖 Linux CI、Linux 本机联机、跨目标结构检查及现有本地游戏证据；不宣称公网联机、macOS/Windows 原生运行、可信签名或稳定支持。M5-4A 已合并，M5-3B、M5-4B 原生专项和许可证审核仍是发行边界。版本准备 PR #20 已合并，精确主线 CI [49215557045](https://github.com/bruceblink/dual-macroquad/actions/runs/49215557045) 通过。预发行打包契约修复及实际 Linux 开发包专项见 [记录](acceptance/macroquad/2026-12-14-preview-package.md)；新 PR 和合并后主线 CI 仍须独立确认。发布治理不替代功能阶段验收。
 
 - [变更记录](../CHANGELOG.md) 使用 Unreleased 记录尚未发行的变更。
 - [构建与部署手册](DEPLOYMENT.md) 说明当前可构建目标及尚未验收的平台。

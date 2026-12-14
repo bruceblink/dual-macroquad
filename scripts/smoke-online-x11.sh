@@ -57,18 +57,30 @@ wait_log "$out/relay.log" 'listening on'
 export DUAL_RELAY_ADDR="$(sed -n 's/.*listening on \([^ ]*\).*/\1/p' "$out/relay.log")"
 test -n "$DUAL_RELAY_ADDR"
 start_display() {
-    local name="$1"
+    local name="$1" pid
     Xvfb -displayfd 3 -screen 0 1920x1080x24 +extension GLX -nolisten tcp -ac \
         3>"$out/$name.display" >"$out/$name.xlog" 2>&1 &
-    pids+=("$!")
+    pid=$!
+    pids+=("$pid")
+    # Wait for the displayfd readiness handshake before starting the next
+    # server. This avoids racing X11 socket creation in a fresh namespace.
+    for _ in {1..100}; do
+        if ! kill -0 "$pid" 2>/dev/null; then
+            cat "$out/$name.xlog" >&2
+            return 1
+        fi
+        if [[ -s "$out/$name.display" ]] &&
+            grep -Eq '^[0-9]+$' "$out/$name.display"; then
+            return 0
+        fi
+        sleep .05
+    done
+    printf 'Xvfb readiness deadline: %s\n' "$name" >&2
+    cat "$out/$name.xlog" >&2
+    return 1
 }
 start_display one
 start_display two
-for _ in {1..100}; do
-    [[ -s "$out/one.display" && -s "$out/two.display" ]] && break
-    sleep .05
-done
-test -s "$out/one.display" && test -s "$out/two.display"
 d1=":$(cat "$out/one.display")"
 d2=":$(cat "$out/two.display")"
 test "$d1" != "$d2"

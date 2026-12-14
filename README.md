@@ -131,7 +131,7 @@ Linux PE/ZIP 结构测试及 x86_64-pc-windows-msvc 工作区类型检查（含�
 
 ## 版本与发行
 
-当前为 `0.1.0-preview.1` 开发预览候选。它只承诺 Linux CI、Linux 本机联机和跨目标结构检查覆盖范围，不承诺公网联机、macOS/Windows 原生运行、安装包、可信签名或容器镜像。正式发行仍以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。
+当前为 `0.1.0-preview.1` 开发预览候选。三平台打包工具已统一支持完整预发行版本，实际 Linux 预览开发包及独立 Ubuntu 22.04 用户态复跑见 [专项验收](docs/acceptance/macroquad/2026-12-14-preview-package.md)。它只承诺 Linux CI、Linux 本机联机和跨目标结构检查覆盖范围，不承诺公网联机、macOS/Windows 原生运行、安装包、可信签名或容器镜像。正式发行仍以 [GitHub Releases](https://github.com/bruceblink/dual-macroquad/releases) 中经过验收的 Tag 和产物为准。
 
 - [变更记录](CHANGELOG.md)
 - [构建与部署手册](docs/DEPLOYMENT.md)

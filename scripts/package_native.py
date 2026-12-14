@@ -13,14 +13,13 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-from check_release import validate
+from check_release import VERSION_PATTERN as VERSION, validate
 import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = "x86_64-unknown-linux-gnu"
 BINARIES = ("bin/dual-client", "bin/dual-relay")
 PAYLOAD = (*BINARIES, "LICENSE", "RUN.md", "DEPENDENCIES.json")
-VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"
 SHA = r"[0-9a-f]{40}"
 NAME = re.compile(rf"dual-dev-v({VERSION})-([0-9a-f]{{12}})-linux-x86_64-gnu")
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -136,6 +135,41 @@ def source_tree(archive):
     return tree(root).hex()
 
 
+def verify_source_version(archive, expected):
+    """Bind the package's version to its archived workspace and lockfile.
+
+    This repository uses an explicit Cargo workspace member list. Fail closed
+    on unsupported glob/path forms instead of treating a partial set as all
+    workspace crates.
+    """
+    def read(relative):
+        member = archive.getmember(relative)
+        if not member.isfile():
+            raise ValueError(f"source metadata is not a regular file: {relative}")
+        return archive.extractfile(member).read().decode("utf-8")
+
+    workspace = tomllib.loads(read("Cargo.toml"))["workspace"]
+    members = workspace["members"]
+    if not isinstance(members, list) or not members:
+        raise ValueError("source requires explicit workspace members")
+    packages = {}
+    for member in members:
+        if (not isinstance(member, str)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", member)
+                or any(part in (".", "..") for part in member.split("/"))):
+            raise ValueError(f"unsupported source workspace member: {member}")
+        package = tomllib.loads(read(f"{member}/Cargo.toml"))["package"]
+        name, version = package["name"], package["version"]
+        if version == {"workspace": True}:
+            version = workspace["package"]["version"]
+        if name in packages or not isinstance(version, str):
+            raise ValueError("duplicate workspace crate or invalid source version")
+        packages[name] = version
+    version = validate(packages, tomllib.loads(read("Cargo.lock"))["package"], read("CHANGELOG.md"))
+    if version != expected:
+        raise ValueError(f"source workspace version mismatch: {version} != {expected}")
+
+
 def verify(directory):
     """Verify exact external hashes, member allowlist and internal file hashes."""
     directory = Path(directory)
@@ -197,6 +231,8 @@ def verify(directory):
     with tarfile.open(directory / source, "r:gz") as archive:
         if source_tree(archive) != info["tree"]:
             raise ValueError("source archive tree mismatch")
+    with tarfile.open(directory / source, "r:gz") as archive:
+        verify_source_version(archive, info["version"])
     return info
 
 

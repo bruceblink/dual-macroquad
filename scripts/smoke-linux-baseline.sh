@@ -58,6 +58,9 @@ mount -t tmpfs -o mode=1777,size=256m tmpfs "$root/dev/shm"
 mount -t devpts devpts "$root/dev/pts"
 mount -t proc proc "$root/proc"
 mount -t tmpfs -o mode=1777,size=512m tmpfs "$root/tmp"
+# X11 requires a root-owned sticky socket directory. Prepare it before
+# dropping privileges, only inside the disposable private tmpfs.
+install -d -o root -g root -m 1777 "$root/tmp/.X11-unix"
 mount -o remount,bind,ro "$root"
 chroot --userspec="$uid:$gid" --groups="$gid" "$root" /usr/bin/env -i \
     PATH=/usr/bin:/bin HOME=/work/home LC_ALL=C \
