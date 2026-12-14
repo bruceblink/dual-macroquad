@@ -114,7 +114,20 @@ python3 -B scripts/package_macos.py build --revision "$SHA" --out /tmp/dual-maco
 python3 -B scripts/package_macos.py verify /tmp/dual-macos-dev --expected-revision "$SHA" --native
 ~~~
 
-仅 Linux 结构测试已通过，尚未完成实际 Mac 构建、Apple 原生验签或启动。开发包使用本地 ad-hoc 签名，不是 Developer ID、公证或正式发行。
+Linux 结构测试及 aarch64-apple-darwin 工作区类型检查已通过，尚未完成实际 Mac 链接构建、Apple 原生验签或启动。开发包使用本地 ad-hoc 签名，不是 Developer ID、公证或正式发行。
+
+## Windows x64 便携开发包
+
+M5-4A 已实现 [Windows MSVC x64 原生便携 ZIP 契约](docs/WINDOWS_PACKAGING.md)，候选 Windows 11 x64 首验。在原生 x64 Visual Studio Developer PowerShell 上使用：
+
+~~~powershell
+$sha = (git rev-parse HEAD).Trim()
+$out = Join-Path $env:TEMP "dual-windows-dev"
+python -B scripts/package_windows.py build --revision $sha --out $out
+python -B scripts/package_windows.py verify $out --expected-revision $sha
+~~~
+
+Linux PE/ZIP 结构测试及 x86_64-pc-windows-msvc 工作区类型检查（含静态 CRT 策略）已通过。尚未完成真实 Windows MSVC 链接构建、系统加载或游戏启动；未授权正式发行。
 
 ## 版本与发行
 

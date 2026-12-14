@@ -2,7 +2,7 @@
 
 ## 范围
 
-本契约描述 Linux x86_64 GNU ABI 原生开发包。macOS 原生开发包另见 [MACOS_PACKAGING.md](MACOS_PACKAGING.md)。脚本从明确的 Git 提交构建，不创建正式 Tag、签名、GitHub Release、系统级安装程序或容器镜像。所有包标记为 development、publication_authorized=false、license_audit=pending。预发行和正式发行必须通过 RELEASE.md 中的独立门禁。M5-2B 已验证 Ubuntu 22.04 x86_64 用户态基线，其他 Linux 发行版、独立内核、其他架构、macOS App bundle 和 Windows 安装包仍需专项验收。
+本契约描述 Linux x86_64 GNU ABI 原生开发包。macOS 和 Windows 原生开发包分别见 [MACOS_PACKAGING.md](MACOS_PACKAGING.md) 与 [WINDOWS_PACKAGING.md](WINDOWS_PACKAGING.md)。脚本从明确的 Git 提交构建，不创建正式 Tag、签名、GitHub Release、系统级安装程序或容器镜像。所有包标记为 development、publication_authorized=false、license_audit=pending。预发行和正式发行必须通过 RELEASE.md 中的独立门禁。M5-2B 已验证 Ubuntu 22.04 x86_64 用户态基线，其他 Linux 发行版、独立内核、其他架构、macOS App bundle 和 Windows 安装包仍需专项验收。
 
 ## 构建与校验
 
@@ -40,4 +40,4 @@ DUAL_SMOKE_BIN_DIR=/absolute/path/to/extracted-bundle/bin \
 
 ## M5-2A 审计与后续
 
-[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。默认新宿主包曾不满足 GLIBC 2.35 上限；M5-2B 提供 [隔离构建和独立用户态运行](LINUX_BASELINE.md)，使用三个明确路径参数及 --offline，构建元数据增加 builder_baseline，实际旧环境包和双窗口验收通过。M5-2C 已建立 [许可证与对应源码证据](LICENSE_EVIDENCE.md)，仍有通知缺项及未完成审核，保持发行阻塞。M5-3A 已实现独立 macOS 原生开发包契约与结构测试；M5-3B 待原生 Mac 专项，M5-4 再推进 Windows。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。
+[ABI 与第三方源码审计](NATIVE_AUDIT.md) 已实现，使用显式 ABI 上限重新读取实际 ELF，并归档原始锁定 registry 源码与通知候选。默认新宿主包曾不满足 GLIBC 2.35 上限；M5-2B 提供 [隔离构建和独立用户态运行](LINUX_BASELINE.md)，使用三个明确路径参数及 --offline，构建元数据增加 builder_baseline，实际旧环境包和双窗口验收通过。M5-2C 已建立 [许可证与对应源码证据](LICENSE_EVIDENCE.md)，仍有通知缺项及未完成审核，保持发行阻塞。M5-3A 已实现独立 macOS 原生开发包契约与结构测试；M5-3B 待原生 Mac 专项；M5-4A 已实现 Windows MSVC x64 便携 ZIP 契约及结构测试。两平台跨目标类型检查均通过，M5-3B/M5-4B 仍需实际原生链接与运行。平台签名、安装程序与发行授权保持独立，不将开发包直接发布。

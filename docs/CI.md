@@ -14,7 +14,7 @@
 
 ## 验收门禁
 
-保留原有六个具名步骤：Release 元数据与回归、Rustfmt、严格 Clippy、工作区测试与冻结回放及摘要向量、Smoke 脚本语法、原生 Release 构建。Release 规范中的精确步骤检查不变。不使用 continue-on-error 或跳过必需步骤。Release 元数据步骤新增纯 Python/Git 的 12 项原生包回归；M5-2A 再增加 11 项纯 Python ABI 与 registry 归档回归；路径过滤只增加两个审计脚本。M5-2B 再增加 4 项纯 Python 基线事实/路径回归与隔离运行脚本语法检查，仅列入三个实际输入脚本。M5-2C 再增加 10 项纯 Python/本地 Git 对应源码证据测试，仅增加两个确切脚本触发路径；M5-3A 增加 15 项纯 Python/Git macOS 结构测试，仅增加两个打包脚本和包内运行说明三个实际输入路径；完整 macOS 原生构建/运行、完整打包、第三方归档审计、上游获取、Ubuntu 22.04 隔离构建与解包 smoke 专项执行，不增加常规 Job、矩阵、缓存或产物上传。
+保留原有六个具名步骤：Release 元数据与回归、Rustfmt、严格 Clippy、工作区测试与冻结回放及摘要向量、Smoke 脚本语法、原生 Release 构建。Release 规范中的精确步骤检查不变。不使用 continue-on-error 或跳过必需步骤。Release 元数据步骤新增纯 Python/Git 的 12 项原生包回归；M5-2A 再增加 11 项纯 Python ABI 与 registry 归档回归；路径过滤只增加两个审计脚本。M5-2B 再增加 4 项纯 Python 基线事实/路径回归与隔离运行脚本语法检查，仅列入三个实际输入脚本。M5-2C 再增加 10 项纯 Python/本地 Git 对应源码证据测试，仅增加两个确切脚本触发路径；M5-3A 增加 15 项纯 Python/Git macOS 结构测试，仅增加两个打包脚本和包内运行说明三个实际输入路径；M5-4A 增加 15 项纯 Python/Git Windows PE/ZIP 结构测试与三个精确打包输入路径；跨目标 Rust 类型检查、完整 Windows/macOS 原生构建/运行、完整打包、第三方归档审计、上游获取、Ubuntu 22.04 隔离构建与解包 smoke 专项执行，不增加常规 Job、矩阵、缓存或产物上传。
 
 本地开发仍须按 ROADMAP 执行相关窗口/PCM smoke；CI 的语法检查不替代图形验收。不要因为文档提交未触发 CI 而把它标记为已通过 CI。
 

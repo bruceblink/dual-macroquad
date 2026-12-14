@@ -84,6 +84,8 @@ M5-2C [许可证与对应源码证据](LICENSE_EVIDENCE.md) 关联精确开发�
 
 M5-3A [macOS App Bundle 契约](MACOS_PACKAGING.md) 只允许本地开发 ad-hoc 签名，不是 Developer ID、平台公证或可信发行签名；原生专项验收未完成。即使结构或 ad-hoc 校验成功，也不得绕过正式发行门禁。
 
+M5-4A [Windows x64 便携开发包契约](WINDOWS_PACKAGING.md) 只定义未签名开发 ZIP，不是 Authenticode、安装器或已验收 Windows 发行。PE 结构与跨目标类型检查不能替代原生链接、运行、签名及独立发行验收。
+
 当前无 OCI 镜像，本项标记 N/A。未来存在镜像时，使用不可变 digest 拉取候选镜像并运行 smoke；核验镜像的版本、revision、平台、SBOM、provenance 及 Cosign 签名（可信公钥或受约束的 OIDC issuer/identity）。只在通过验证后分发正式镜像引用；核对正式版本引用指向同一 digest。不接受仅检查可变 tag 或仅存在签名文件。
 
 ## 5. GitHub Release 与最终复核

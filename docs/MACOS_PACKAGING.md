@@ -67,4 +67,4 @@ BUILD.json 包含 signing=ad-hoc-local-only、notarized=false、runtime_verified
 - 实际双窗口本机联机：从包内启动 dual-relay，两个独立游戏进程进入模式 5；完成完整比赛、双方重置、再战、超时、断线和重新连接，核对生命周期日志、状态摘要和截图。
 - 原生音频与实际设备测试独立记录；未覆盖的 OS 或设备明确标注。正式发行仍需对应源码、第三方通知、可信签名、公证（如适用）及 RELEASE.md 门禁。
 
-本切片只在 Linux 完成结构/负例测试及真实 LLD arm64 Mach-O 测试文件解析。尚未执行原生 macOS 构建、codesign、GUI 或物理音频验收。常规 CI 只增加纯 Python/Git 测试，不安装 macOS SDK、不新增平台 Job。
+M5-3A 只在 Linux 完成结构/负例测试及真实 LLD arm64 Mach-O 测试文件解析。M5-4A 补充 aarch64-apple-darwin 锁定工作区类型检查通过，见 [跨目标专项记录](acceptance/macroquad/2026-12-14-m54a.md)。尚未执行原生 macOS 构建、codesign、GUI 或物理音频验收。常规 CI 只增加纯 Python/Git 测试，不安装 macOS SDK、不新增平台 Job。
