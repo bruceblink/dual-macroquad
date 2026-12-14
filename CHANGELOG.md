@@ -35,6 +35,8 @@
 
 - M5-3A 实现原生 Apple Silicon App Bundle 构建契约、候选 macOS 13.0、Mach-O 与 plist 校验、源码和哈希归档、本地 ad-hoc 验签入口；原生 Mac 构建及运行待验收。
 
+- M5-4A 实现 Windows MSVC x64 便携 ZIP 契约、PE32+ 和导入表校验、源码及哈希归档；Windows MSVC（含静态 CRT 策略）与 Apple Silicon 跨目标类型检查通过，原生链接及运行待验收。
+
 ### Changed
 
 - 统一客户端运行时、模态命令、固定步长调度、快照渲染和焦点输入隔离。

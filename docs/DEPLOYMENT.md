@@ -22,7 +22,7 @@ cargo +stable run --locked -p dual-client --release
 
 Linux 直接运行 `./target/release/dual-client` 需要本机兼容的动态库、图形会话和音频环境；无图形会话不等同于可运行游戏。使用 `ldd target/release/dual-client` 检查缺少的动态库。请勿把 Linux 构建产物用于其他 OS 或架构。
 
-macOS 需 Xcode Command Line Tools；Windows 原生 MSVC 构建需 Visual Studio C++ Build Tools 和 Windows SDK。M5-3A 已提供 [macOS Apple Silicon 开发包工具](MACOS_PACKAGING.md)，但只验收 Linux 结构测试，未在实际 Mac 构建或验签。Windows 可执行文件为 dual-client.exe；当前两平台实机、签名与安装验收仍未完成。不能将这些说明解释为平台支持承诺。
+macOS 需 Xcode Command Line Tools；Windows 原生 MSVC 构建需 Visual Studio C++ Build Tools 和 Windows SDK。M5-3A 已提供 [macOS Apple Silicon 开发包工具](MACOS_PACKAGING.md)，Linux 结构与 Apple Silicon 类型检查通过，未在实际 Mac 链接构建或验签。M5-4A 提供 [Windows x64 便携开发包工具](WINDOWS_PACKAGING.md)，PE/ZIP 结构及 MSVC 目标类型检查通过；当前两平台原生链接构建、实机、签名与安装验收仍未完成。不能将这些说明解释为平台支持承诺。
 
 ## 验证
 
