@@ -1,6 +1,6 @@
 [package]
 name = "dual-net-client"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 description = "Bounded V1 online client worker for Dual"
 edition.workspace = true
 license.workspace = true
