@@ -2,15 +2,15 @@
 
 ## 1. 适用范围和状态
 
-本规范适用于 bruceblink/dual-macroquad。独立项目使用 SemVer（MAJOR.MINOR.PATCH），Tag 格式为 `vMAJOR.MINOR.PATCH`。全部 workspace crate 统一版本；Cargo.lock 必须同步。不改历史 Java 项目，不重用其 Tag。
+本规范适用于 bruceblink/dual-macroquad。独立项目使用 SemVer（MAJOR.MINOR.PATCH），Tag 格式为 `vMAJOR.MINOR.PATCH`，开发预览可以包含 SemVer 预发行后缀，例如 `v0.1.0-preview.1`。全部 workspace crate 统一版本；Cargo.lock 必须同步。不改历史 Java 项目，不重用其 Tag。
 
-当前 0.1.0 是未发行开发版本。稳定发行对应 ROADMAP 的 M6；M6 之前可以发行明确标注为 prerelease 的开发预览，但必须明确目标平台、功能范围、剩余限制和实际验收证据。版本号本身不代表支持平台或稳定性。
+当前 `0.1.0-preview.1` 是开发预览版本。稳定发行对应 ROADMAP 的 M6；M6 之前可以发行明确标注为 prerelease 的开发预览，但必须明确目标平台、功能范围、剩余限制和实际验收证据。版本号本身不代表支持平台或稳定性。
 
 发布状态：Unreleased → 版本准备 PR → PR CI 通过 → 合并 main → **同一 main 提交的 push CI 通过** → 签名 Tag → 产物/签名验收 → GitHub Release 草稿 → 正式发布及复核。失败即停止，不跳过门禁。
 
 ## 2. 版本准备 PR
 
-独立分支提交 `release: prepare vX.Y.Z`。确定版本、发行类型、支持平台和功能范围；更新全部 crate 的 Cargo.toml 和 Cargo.lock，将 Unreleased 中本次内容移动到 `## [X.Y.Z] - YYYY-MM-DD`，保留空的 Unreleased 顶层。同步 README、ROADMAP、DEPLOYMENT 及用户可见限制，记录验收证据。禁止在此阶段创建正式 Tag。
+独立分支提交 `release: prepare vX.Y.Z[-PRERELEASE]`。确定版本、发行类型、支持平台和功能范围；更新全部 crate 的 Cargo.toml 和 Cargo.lock，将 Unreleased 中本次内容移动到 `## [X.Y.Z[-PRERELEASE]] - YYYY-MM-DD`，保留空的 Unreleased 顶层。同步 README、ROADMAP、DEPLOYMENT 及用户可见限制，记录验收证据。禁止在此阶段创建正式 Tag。
 
 本地验证：
 
@@ -59,7 +59,7 @@ gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" | jq -e '
 
 检查所选 run 的每个必需步骤真实执行且成功，不接受 skipped、cancelled、neutral 或仅 PR CI。记录 run ID、job ID、提交 SHA、测试结果和平台验收记录。重新查询 main 的远端 SHA；若主线移动，重新选择和验证候选提交。确保没有并行发布者、同名 Tag 或 Release。
 
-正式 Tag 必须由授权维护者的已登记签名密钥签发。验证签名及可信指纹（不是仅有签名即可信），随后推送：
+稳定版本正式 Tag 必须由授权维护者的已登记签名密钥签发。开发预览仍须保持 Tag 与 CI 提交一致；本项目当前预览不执行可信签名步骤，也不得把未签名预览描述为稳定发行。验证签名及可信指纹（不是仅有签名即可信），随后推送：
 
 ```bash
 test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SHA"
