@@ -1,8 +1,14 @@
 # Changelog — Dual (Rust + Macroquad)
 
-本文件仅记录独立 Rust 项目的变更。遵循 [Release 规范](docs/RELEASE.md)。只有正式发行才构成已发布版本；版本准备 PR 可预先写入版本条目，但须在 GitHub Release 验收后才对外宣称发布完成。
+本文件仅记录独立 Rust 项目的变更。遵循 [Release 规范](docs/RELEASE.md)。正式发行或开发预览的状态，以对应 GitHub Release 为准。
 
 ## [Unreleased]
+
+后续变更记录在此处。
+
+## [0.1.0-preview.1] - 2026-12-14
+
+这是首个开发预览版。它用于验证 Linux 构建、确定性规则、协议编解码、会话状态机、本机联机和跨目标构建检查。它不是稳定版本，不提供公网联机、macOS/Windows 原生运行或签名发行承诺。
 
 ### Added
 
@@ -45,8 +51,8 @@
 
 ### Known limitations
 
-- Linux X11 本机回环双窗口完整比赛与虚拟 PCM 已验收；公网传输、不同架构的浮点位级一致性及人工联机竞技体验尚未验收。
+- 公网传输、不同架构的浮点位级一致性及人工联机竞技体验尚未验收。
 - macOS/Windows 实机、物理音频、人工三档 AI、真实拦截/打断窗口时序仍待验收。
-- 目前没有已发行的安装包或容器镜像。六个 crate 的 0.1.0 为开发版本，不是已发行版本。
+- 本预览没有经过可信签名，不提供已验收的安装包、公网服务或容器镜像。
 
 [开发路线与验收边界](docs/ROADMAP.md) · [拆分来源](docs/EXTRACTION.md)
