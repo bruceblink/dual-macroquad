@@ -1,6 +1,6 @@
 const VOLUME_LEVELS: [f32; 3] = [0.0, 0.5, 1.0];
 
-/// Stores the Java client's three feedback volume levels for the settings overlay.
+/// Stores the three feedback volume levels for the settings overlay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct AudioSettings {
     level_index: usize,
@@ -15,6 +15,20 @@ impl Default for AudioSettings {
 }
 
 impl AudioSettings {
+    pub(super) fn from_percent(percent: u8) -> Option<Self> {
+        let level_index = match percent {
+            0 => 0,
+            50 => 1,
+            100 => 2,
+            _ => return None,
+        };
+        Some(Self { level_index })
+    }
+
+    pub(super) fn percent(self) -> u8 {
+        [0, 50, 100][self.level_index]
+    }
+
     pub(super) fn volume(self) -> f32 {
         VOLUME_LEVELS[self.level_index]
     }

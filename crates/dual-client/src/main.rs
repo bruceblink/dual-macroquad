@@ -13,6 +13,7 @@ mod online_runtime;
 mod renderer;
 mod runtime;
 mod settings;
+mod settings_store;
 mod viewport;
 mod window_ui;
 
@@ -21,6 +22,7 @@ use local_input::WindowInputEvents;
 use mode_menu::MenuAction;
 use online_runtime::OnlineRuntime;
 use runtime::{ClientRuntime, Command, RuntimeFrame};
+use settings_store::SettingsStore;
 use viewport::Viewport;
 
 fn window_conf() -> Conf {
@@ -37,8 +39,9 @@ fn window_conf() -> Conf {
 /// Window adapter only: sample, advance runtime, render immutable view, present.
 #[macroquad::main(window_conf)]
 async fn main() {
+    let mut settings = SettingsStore::open();
     let audio = AudioFeedback::start();
-    let mut runtime = ClientRuntime::default();
+    let mut runtime = ClientRuntime::with_audio_settings(settings.settings());
     let mut online: Option<OnlineRuntime> = None;
     let mut window_input = WindowInputEvents::default();
     let subscriber = macroquad::input::utils::register_input_subscriber();
@@ -82,6 +85,9 @@ async fn main() {
                     &mut audio_port,
                 );
             }
+        }
+        if let Err(error) = settings.save_if_changed(runtime.audio_settings()) {
+            eprintln!("Dual settings save failed; using in-memory preference: {error}");
         }
         clear_background(Color::from_rgba(24, 28, 36, 255));
         if let Some(active) = &mut online {
