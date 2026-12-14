@@ -1,6 +1,6 @@
 """Positive and negative checks for release metadata validation."""
 import unittest
-from check_release import validate
+from check_release import validate, version_core
 
 
 class ReleaseMetadataTests(unittest.TestCase):
@@ -11,6 +11,19 @@ class ReleaseMetadataTests(unittest.TestCase):
             for name, version in self.packages.items()
         ]
         self.changelog = "# Changelog\n\n## [Unreleased]\n"
+
+    def test_project_semver_grammar_and_numeric_core(self):
+        for version, core in (("0.1.0", "0.1.0"), ("0.1.0-preview.1", "0.1.0"),
+                              ("1.2.3-rc.0", "1.2.3"), ("1.2.3-01a.0", "1.2.3")):
+            with self.subTest(version=version):
+                self.assertEqual(version_core(version), core)
+                packages = {"a": version, "b": version}
+                locked = [{"name": n, "version": v} for n, v in packages.items()]
+                self.assertEqual(validate(packages, locked, self.changelog), version)
+        for bad in ("01.2.3", "1.2.3-01", "1.2.3-preview.01", "1.2.3+build",
+                    "1.2.3-", "1.2.3-rc..1", "1.2.3-rc/1", "1.2.٣"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                version_core(bad)
 
     def test_development_version(self):
         self.assertEqual(validate(self.packages, self.locked, self.changelog), "0.1.0-preview.1")

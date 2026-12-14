@@ -16,7 +16,7 @@ import tomllib
 from pathlib import Path
 
 import package_native as native
-from check_release import validate
+from check_release import validate, version_core
 
 TARGET = "aarch64-apple-darwin"
 MINIMUM = "13.0"
@@ -106,16 +106,21 @@ def macho(data):
 
 
 def info_plist(release):
-    if not re.fullmatch(native.VERSION, release):
-        raise ValueError("unsupported development version")
-    return {
+    core = version_core(release)
+    result = {
         "CFBundleName": "Dual", "CFBundleDisplayName": "Dual",
         "CFBundleIdentifier": BUNDLE_ID, "CFBundleExecutable": "dual-client",
         "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0",
-        "CFBundleShortVersionString": release, "CFBundleVersion": "1",
+        "CFBundleShortVersionString": core, "CFBundleVersion": "1",
         "CFBundleSupportedPlatforms": ["MacOSX"], "LSMinimumSystemVersion": MINIMUM,
         "NSHighResolutionCapable": True,
     }
+    # Keep Apple's short version numeric. Preserve the full SemVer identity
+    # in a project-owned plist key for prereleases; stable legacy plists remain
+    # unchanged. BUILD.json and archive names always retain the full version.
+    if core != release:
+        result["DualDevelopmentVersion"] = release
+    return result
 
 
 def write_bundle(path, name, files):
@@ -235,6 +240,8 @@ def verify(directory, expected_revision, native_check=False):
             member = archive.getmember(path)
             if not member.isfile() or native.digest(archive.extractfile(member).read()) != digest:
                 raise ValueError(f"source payload mismatch: {path}")
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+        native.verify_source_version(archive, info["version"])
     if native_check:
         # Re-create the exact verified file set in a fresh directory. Do not
         # trust an installed bundle or execute an arbitrary archived member.

@@ -12,6 +12,8 @@
 
 独立分支提交 `release: prepare vX.Y.Z[-PRERELEASE]`。确定版本、发行类型、支持平台和功能范围；更新全部 crate 的 Cargo.toml 和 Cargo.lock，将 Unreleased 中本次内容移动到 `## [X.Y.Z[-PRERELEASE]] - YYYY-MM-DD`，保留空的 Unreleased 顶层。同步 README、ROADMAP、DEPLOYMENT 及用户可见限制，记录验收证据。禁止在此阶段创建正式 Tag。
 
+三平台开发包使用与版本检查器相同的 SemVer 核心及可选 prerelease 语法（不含 build metadata），校验归档中的实际 workspace 版本与文件名/元数据一致。macOS 的数字 CFBundleShortVersionString 与完整预发行标识分别记录。此修复不改变任何 Tag、签名及公开发行门禁。
+
 本地验证：
 
 ```bash

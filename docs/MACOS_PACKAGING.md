@@ -48,7 +48,7 @@ BUILD.json
 DEPENDENCIES.json
 ~~~
 
-Info.plist 的开发 Bundle ID 固定为 io.github.bruceblink.dual.dev；CFBundleExecutable=dual-client、CFBundlePackageType=APPL、CFBundleShortVersionString 与 workspace 一致、CFBundleVersion=1（开发包占位，不是 App Store build 序列）、LSMinimumSystemVersion=13.0。当前使用系统默认图标，无自定义 entitlement。应用内只有本地播放音频，不增加麦克风或其他敏感权限。Relay 仍只监听 loopback。
+Info.plist 的开发 Bundle ID 固定为 io.github.bruceblink.dual.dev；CFBundleExecutable=dual-client、CFBundlePackageType=APPL、CFBundleShortVersionString 为 workspace 的数值核心（例如 0.1.0），预发行时 DualDevelopmentVersion 保留完整版本（例如 0.1.0-preview.1），归档名及 BUILD.json 同样保留完整版本、CFBundleVersion=1（开发包占位，不是 App Store build 序列）、LSMinimumSystemVersion=13.0。当前使用系统默认图标，无自定义 entitlement。应用内只有本地播放音频，不增加麦克风或其他敏感权限。Relay 仍只监听 loopback。
 
 按 Apple 的嵌套代码签名顺序先签 Relay，再 ad-hoc 签整个 App；签完后不改变 App 内容。BUILD.json、DEPENDENCIES.json 置于包外层目录而非 .app 内，避免签名自引用。原生构建使用 codesign --verify --deep --strict、独立 Relay 验证与 Signature=adhoc 检查，并在归档后重建文件集合再验签；不使用 --deep 强制签名、不使用发布密钥。参考 [Apple TN2206](https://developer.apple.com/library/archive/technotes/tn2206/) 和 [Bundle configuration](https://developer.apple.com/documentation/bundleresources/bundle-configuration)。
 

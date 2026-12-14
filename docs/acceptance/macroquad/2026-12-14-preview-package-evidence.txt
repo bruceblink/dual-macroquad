@@ -1,0 +1,67 @@
+Build: exact source f42c4de1ed869113ed1be70f36312803682cbfa0
+db256c4d6c9c2e28f6d4add265dde5efd067f6be4b9ac18689b6e8b5a7649d98  dual-dev-v0.1.0-preview.1-f42c4de1ed86-linux-x86_64-gnu-source.tar.gz
+5a7a65b55507775c5ec07d9a7575d4e115572f0a1e8c952ae4030dcdfb111c5a  dual-dev-v0.1.0-preview.1-f42c4de1ed86-linux-x86_64-gnu.tar.gz
+First Xvfb setup failure:
+_XSERVTransSocketUNIXCreateListener: ...SocketCreateListener() failed
+_XSERVTransMakeAllCOTSServerListeners: server already running
+_XSERVTransmkdir: Owner of /tmp/.X11-unix should be set to root
+_XSERVTransmkdir: ERROR: euid != 0,directory /tmp/.X11-unix will not be created.
+Identical binary bundle, corrected smoke runner:
+glibc 2.35
+	linux-vdso.so.1 (0x00007f9a41e2f000)
+	libasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007f9a41b62000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f9a41b42000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f9a41a5b000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f9a41832000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f9a41e31000)
+	linux-vdso.so.1 (0x00007fa8c0518000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fa8c0456000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fa8c022d000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fa8c051a000)
+ready 0 seed 1754463632354548726 score 0:0 digest 0a1bde8983d27387
+ready 1 seed 1754463632354548726 score 1:0 digest e04a9b1d7a4a6624
+ready 2 seed 1754463632354548726 score 2:0 digest 5dbe656196e28e4d
+ready 3 seed 1754463632354548727 score 0:0 digest a703ce3faf02e308
+terminal 1 frame 175 score 1:0 digest 64e88ad1c3569f0e
+PCM 1 one samples 284522 peak 23040 rms 2875.69
+PCM 1 two samples 285134 peak 23040 rms 2872.6
+terminal 2 frame 175 score 2:0 digest 55d3f532e2d57237
+PCM 2 one samples 274626 peak 23040 rms 2927.04
+PCM 2 two samples 275188 peak 23040 rms 2924.05
+terminal 3 frame 177 score 3:0 digest 79c38c466cc3f111
+PCM 3 one samples 273558 peak 23040 rms 2932.75
+PCM 3 two samples 274668 peak 23040 rms 2926.82
+reconnected new session 4ef671fdd5691c21e5a6d81156db5b30 digest 02ac64a6baa3fbe8
+Pairing timeout, fresh session identity, renewed input and local restoration: PASS
+Full three-round match, bilateral reset, rematch and per-client PCM: PASS
+Dual-window connection, disconnect and local restoration: PASS
+Evidence: /work/full-smoke
+Actual confirmed lifecycle (client one):
+Dual online ready: side=1 generation=0 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=0a1bde8983d27387 score=0:0
+Dual online terminal: generation=0 frame=175 score=1:0 complete=false digest=64e88ad1c3569f0e
+Dual online reset requested: generation=0 frame=175
+Dual online ready: side=1 generation=1 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=e04a9b1d7a4a6624 score=1:0
+Dual online terminal: generation=1 frame=175 score=2:0 complete=false digest=55d3f532e2d57237
+Dual online reset requested: generation=1 frame=175
+Dual online ready: side=1 generation=2 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=5dbe656196e28e4d score=2:0
+Dual online terminal: generation=2 frame=177 score=3:0 complete=true digest=79c38c466cc3f111
+Dual online reset requested: generation=2 frame=177
+Dual online ready: side=1 generation=3 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548727 digest=a703ce3faf02e308 score=0:0
+Dual online closed: Remote(PeerDisconnected)
+Dual online closed: Remote(Timeout)
+Dual online ready: side=1 generation=0 frame=0 session=4ef671fdd5691c21e5a6d81156db5b30 seed=11108699679522426712 digest=02ac64a6baa3fbe8 score=0:0
+Dual online closed: Remote(PeerDisconnected)
+Actual confirmed lifecycle (client two):
+Dual online ready: side=2 generation=0 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=0a1bde8983d27387 score=0:0
+Dual online terminal: generation=0 frame=175 score=1:0 complete=false digest=64e88ad1c3569f0e
+Dual online reset requested: generation=0 frame=175
+Dual online ready: side=2 generation=1 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=e04a9b1d7a4a6624 score=1:0
+Dual online terminal: generation=1 frame=175 score=2:0 complete=false digest=55d3f532e2d57237
+Dual online reset requested: generation=1 frame=175
+Dual online ready: side=2 generation=2 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548726 digest=5dbe656196e28e4d score=2:0
+Dual online terminal: generation=2 frame=177 score=3:0 complete=true digest=79c38c466cc3f111
+Dual online reset requested: generation=2 frame=177
+Dual online ready: side=2 generation=3 frame=0 session=4ef671fdd5691c21e5a6d81156db5b2f seed=1754463632354548727 digest=a703ce3faf02e308 score=0:0
+Dual online closed: Cancelled
+Dual online ready: side=2 generation=0 frame=0 session=4ef671fdd5691c21e5a6d81156db5b30 seed=11108699679522426712 digest=02ac64a6baa3fbe8 score=0:0
+Dual online closed: Cancelled
