@@ -1,6 +1,6 @@
 [package]
 name = "dual-relay"
-version = "0.1.0"
+version = "0.1.0-preview.1"
 description = "Bounded Tokio TCP transport for the Dual V1 online protocol"
 edition.workspace = true
 license.workspace = true
