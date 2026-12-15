@@ -6,6 +6,7 @@ on:
     paths:
       - 'crates/**'
       - '!crates/**/*.md'
+      - 'vendor/**'
       - 'fixtures/replay/**'
       - '!fixtures/replay/**/*.md'
       - 'fixtures/online/state_digest_v1.py'
@@ -43,6 +44,7 @@ on:
     paths:
       - 'crates/**'
       - '!crates/**/*.md'
+      - 'vendor/**'
       - 'fixtures/replay/**'
       - '!fixtures/replay/**/*.md'
       - 'fixtures/online/state_digest_v1.py'
@@ -107,13 +109,18 @@ jobs:
           python3 -B scripts/test_package_macos.py
           python3 -B scripts/test_package_windows.py
       - name: Check formatting
-        run: cargo +stable fmt --all -- --check
+        run: |
+          cargo +stable fmt --all -- --check
+          rustfmt +stable --edition 2021 --check vendor/quad-rand/src/lib.rs
       - name: Strict Clippy
-        run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+        run: |
+          cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+          cargo +stable clippy --locked -p quad-rand --all-targets -- -D warnings
       - name: Test workspace and frozen replay fixtures
         run: |
           python3 fixtures/online/state_digest_v1.py
           cargo +stable test --locked --workspace
+          cargo +stable test --locked -p quad-rand
       - name: Check smoke script syntax
         run: |
           bash -n scripts/prepare-ci.sh

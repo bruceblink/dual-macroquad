@@ -108,5 +108,27 @@ class RegistryTests(unittest.TestCase):
                          {**self.package, "source": "git+https://example.invalid/demo"})
 
 
+class LocalDependencyTests(unittest.TestCase):
+    def test_exact_identity_and_notice_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / "vendor/quad-rand/Cargo.toml"
+            manifest.parent.mkdir(parents=True)
+            package = {"name": "quad-rand", "version": "0.2.3", "source": None,
+                       "license": "MIT", "manifest_path": str(manifest)}
+            out = root / "evidence"
+            with self.assertRaisesRegex(ValueError, "missing local dependency notice"):
+                a.local_dependency_evidence(package, root, None, out)
+            (manifest.parent / "LICENSE").write_bytes(b"notice")
+            result = a.local_dependency_evidence(package, root, None, out)
+            self.assertEqual(result["review"], "pending")
+            self.assertEqual((out / result["notice"]["path"]).read_bytes(), b"notice")
+            for change in ({"version": "0.2.4"}, {"manifest_path": "/unknown"}, {"license": "ISC"}):
+                with self.assertRaisesRegex(ValueError, "unsupported local dependency"):
+                    a.local_dependency_evidence({**package, **change}, root, None, out)
+            with self.assertRaisesRegex(ValueError, "unexpected local dependency"):
+                a.local_dependency_evidence(package, root, "a"*64, out)
+
+
 if __name__ == "__main__":
     unittest.main()

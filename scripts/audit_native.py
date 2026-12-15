@@ -48,6 +48,27 @@ def safe_parts(value):
     return parts
 
 
+def local_dependency_evidence(package, source, lock_checksum, output):
+    """Accept only the explicitly reviewed path identity, not arbitrary local crates."""
+    expected = source / "vendor/quad-rand/Cargo.toml"
+    if (package["name"], package["version"], package["source"], package["license"]) != (
+            "quad-rand", "0.2.3", None, "MIT") or Path(package["manifest_path"]).resolve() != expected.resolve():
+        raise ValueError("unsupported local dependency identity")
+    if lock_checksum is not None:
+        raise ValueError("unexpected local dependency registry checksum")
+    notice = expected.parent / "LICENSE"
+    if not notice.is_file() or notice.is_symlink() or not notice.read_bytes().strip():
+        raise ValueError("missing local dependency notice")
+    data = notice.read_bytes()
+    relative = "local/quad-rand-0.2.3/LICENSE"
+    dest = output / relative
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    return {"name": "quad-rand", "version": "0.2.3", "source": "vendor/quad-rand",
+            "notice": {"path": relative, "sha256": native.digest(data), "bytes": len(data)},
+            "review": "pending"}
+
+
 def registry_evidence(package, lock_checksum, crate_bytes, output):
     """Preserve the original lock-verified crate and candidate notices.
 
@@ -165,10 +186,15 @@ def audit(directory, output, expected_revision, ceiling):
             raise ValueError("dependency inventory disagrees with locked source")
         lock = tomllib.loads((source / "Cargo.lock").read_text())["package"]
         checksums = {(p["name"], p["version"], p.get("source")): p.get("checksum") for p in lock}
-        records = []
+        records, local_records = [], []
         for package in packages:
             identity = (package["name"], package["version"], package["source"])
             checksum = checksums.get(identity)
+            if package["source"] is None:
+                if identity not in checksums:
+                    raise ValueError(f"missing locked local identity: {identity}")
+                local_records.append(local_dependency_evidence(package, source, checksum, evidence))
+                continue
             if not isinstance(checksum, str):
                 raise ValueError(f"missing locked registry checksum: {identity}")
             records.append(registry_evidence(package, checksum, cached_crate(package), evidence))
@@ -181,7 +207,7 @@ def audit(directory, output, expected_revision, ceiling):
             "source_archive": info["source_archive"], "glibc_ceiling": ceiling,
             "abi": actual_abi, "abi_pass": not findings, "abi_findings": findings,
             "target_runtime_verified": False,
-            "registry_packages": records, "notice_findings": missing,
+            "registry_packages": records, "local_packages": local_records, "notice_findings": missing,
             "license_audit": "pending", "publication_authorized": False,
         }
         (evidence / "AUDIT.json").write_bytes(native.json_bytes(report))
