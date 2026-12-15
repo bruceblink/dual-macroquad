@@ -138,9 +138,21 @@ fn keyboard_aim_angle(up: bool, down: bool, left: bool, right: bool) -> Option<f
     if !(up || down || left || right) {
         return None;
     }
-    let horizontal = f32::from(right) - f32::from(left);
-    let vertical = f32::from(down) - f32::from(up);
-    Some(vertical.atan2(horizontal))
+    use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI};
+    let horizontal = i8::from(right) - i8::from(left);
+    let vertical = i8::from(down) - i8::from(up);
+    // Digital aim has only eight directions. Avoid platform libm rounding.
+    // Preserve the existing zero-angle behavior when opposing keys cancel.
+    Some(match (horizontal, vertical) {
+        (1, 1) => FRAC_PI_4,
+        (0, 1) => FRAC_PI_2,
+        (-1, 1) => 3.0 * FRAC_PI_4,
+        (-1, 0) => PI,
+        (-1, -1) => -3.0 * FRAC_PI_4,
+        (0, -1) => -FRAC_PI_2,
+        (1, -1) => -FRAC_PI_4,
+        _ => 0.0,
+    })
 }
 
 /// Samples movement, aim, and the already-latched shortbow edge for player one.
@@ -426,21 +438,31 @@ mod tests {
     #[test]
     fn second_player_digital_aim_supports_cardinal_and_diagonal_directions() {
         use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI};
-        assert_eq!(keyboard_aim_angle(false, false, false, false), None);
-        assert_eq!(keyboard_aim_angle(false, false, false, true), Some(0.0));
-        assert_eq!(
-            keyboard_aim_angle(true, false, false, false),
-            Some(-FRAC_PI_2)
-        );
-        assert_eq!(
-            keyboard_aim_angle(false, true, false, false),
-            Some(FRAC_PI_2)
-        );
-        assert_eq!(keyboard_aim_angle(false, false, true, false), Some(PI));
-        assert_eq!(
-            keyboard_aim_angle(true, false, false, true),
-            Some(-FRAC_PI_4)
-        );
+        let expected = [
+            None,
+            Some(0.0),
+            Some(PI),
+            Some(0.0),
+            Some(FRAC_PI_2),
+            Some(FRAC_PI_4),
+            Some(3.0 * FRAC_PI_4),
+            Some(FRAC_PI_2),
+            Some(-FRAC_PI_2),
+            Some(-FRAC_PI_4),
+            Some(-3.0 * FRAC_PI_4),
+            Some(-FRAC_PI_2),
+            Some(0.0),
+            Some(0.0),
+            Some(PI),
+            Some(0.0),
+        ];
+        for (mask, angle) in expected.into_iter().enumerate() {
+            assert_eq!(
+                keyboard_aim_angle(mask & 8 != 0, mask & 4 != 0, mask & 2 != 0, mask & 1 != 0),
+                angle,
+                "key mask {mask:04b}"
+            );
+        }
     }
 
     #[test]
