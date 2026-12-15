@@ -50,3 +50,17 @@ mod tests {
         assert_eq!(values.choose_multiple(3).count(), 3);
     }
 }
+
+#[cfg(test)]
+mod extra_tests {
+    use super::*;
+    #[test]
+    fn float_ranges_and_choose_mut_are_covered() {
+        srand(11);
+        for _ in 0..64 { let v = gen_range(-1.0f32, 1.0f32); assert!((-1.0..1.0).contains(&v)); }
+        let mut values = [1u8, 2, 3];
+        let picked = values.choose_mut().expect("non-empty slice");
+        *picked = 9;
+        assert!(values.contains(&9));
+    }
+}
