@@ -15,3 +15,38 @@ pub struct SliceChooseIter<'a,T>{source:&'a[T],indices:alloc::vec::IntoIter<usiz
 impl<'a,T>Iterator for SliceChooseIter<'a,T>{type Item=&'a T;fn next(&mut self)->Option<Self::Item>{self.indices.next().and_then(|i|self.source.get(i))}}
 pub trait ChooseRandom<T>{fn shuffle(&mut self){self.shuffle_with_state(&GLOBAL_STATE)} fn choose(&self)->Option<&T>{self.choose_with_state(&GLOBAL_STATE)} fn choose_mut(&mut self)->Option<&mut T>{self.choose_mut_with_state(&GLOBAL_STATE)} fn choose_multiple(&self,n:usize)->SliceChooseIter<T>{self.choose_multiple_with_state(&GLOBAL_STATE,n)} fn shuffle_with_state(&mut self,s:&RandGenerator);fn choose_with_state(&self,s:&RandGenerator)->Option<&T>;fn choose_mut_with_state(&mut self,s:&RandGenerator)->Option<&mut T>;fn choose_multiple_with_state(&self,s:&RandGenerator,n:usize)->SliceChooseIter<T>;}
 impl<T>ChooseRandom<T> for[T]{fn shuffle_with_state(&mut self,s:&RandGenerator){for i in(1..self.len()).rev(){self.swap(i,s.gen_range(0usize,i+1))}}fn choose_with_state(&self,s:&RandGenerator)->Option<&T>{if self.is_empty(){None}else{self.get(s.gen_range(0,self.len()))}}fn choose_mut_with_state(&mut self,s:&RandGenerator)->Option<&mut T>{if self.is_empty(){None}else{let i=s.gen_range(0,self.len());self.get_mut(i)}}fn choose_multiple_with_state(&self,s:&RandGenerator,n:usize)->SliceChooseIter<T>{let mut x:Vec<usize>=(0..self.len()).collect();x.as_mut_slice().shuffle_with_state(s);x.truncate(n.min(x.len()));SliceChooseIter{source:self,indices:x.into_iter()}}}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seeded_sequence_is_repeatable() {
+        srand(42); let a = [rand(), rand(), rand()];
+        srand(42); let b = [rand(), rand(), rand()];
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn ranges_and_empty_choices_are_bounded() {
+        srand(7);
+        for _ in 0..128 { assert!((10..20).contains(&gen_range(10u32, 20u32))); }
+        assert_eq!(gen_range(4u32, 4u32), 4);
+        assert_eq!(gen_range(8u32, 3u32), 8);
+        let empty: [u8; 0] = [];
+        assert!(empty.choose().is_none());
+        assert!(empty.choose_mut().is_none());
+        assert_eq!(empty.choose_multiple(2).count(), 0);
+    }
+
+    #[test]
+    fn shuffle_and_choose_multiple_are_valid() {
+        srand(9);
+        let mut values = [1, 2, 3, 4, 5];
+        values.shuffle();
+        let mut sorted = values;
+        sorted.sort();
+        assert_eq!(sorted, [1, 2, 3, 4, 5]);
+        assert_eq!(values.choose_multiple(3).count(), 3);
+    }
+}
