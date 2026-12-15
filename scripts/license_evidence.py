@@ -23,13 +23,6 @@ TARGETS = {
         "crate_sha256": "0c87e182de0887fd5361989c677c4e8f5000cd9491d6d563161a8f3a5519fc7f",
         "subdir": "dasp_sample",
     },
-    "quad-rand-0.2.3": {
-        "repository": "https://github.com/not-fl3/quad-rand",
-        "commit": "e110e57ea050a48c6a04d821fa3963c3b6d0f9d0",
-        "tree": "a9d6d073960e45a88a2843e8168c558a74f845cf",
-        "crate_sha256": "5a651516ddc9168ebd67b24afd085a718be02f8858fe406591b013d101ce2f40",
-        "subdir": "",
-    },
 }
 INLINE = re.compile(r"copyright|license|licence|permission is hereby|all rights reserved|redistribution", re.I)
 GENERATED = {".cargo_vcs_info.json", "Cargo.toml", ".cargo-ok"}
