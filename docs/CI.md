@@ -8,6 +8,8 @@
 
 ## 执行优化
 
+- Checkout 固定至 [actions/checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1) 精确 commit `3d3c42e5aac5ba805825da76410c181273ba90b1`。此版本声明 Node.js 24，保留 persist-credentials=false；仅使用现有 push、pull_request 和 workflow_dispatch，不启用不安全 fork checkout，不改变 Job 或门禁。
+
 - 合并两个环境准备步骤，复用预装 stable、Rustfmt、Clippy 与原生音频依赖。缺少时才安装；仅缺少原生依赖时刷新 APT 索引，然后执行一次安装；依赖齐全时不调用 APT。
 - 显式统一 stable 工具链，记录实际版本。单一 job 内继续复用 Cargo 构建目录。关闭 checkout 凭证持久化；10 分钟 job 超时限制失控执行。
 - 同一 ref 的旧运行继续取消。不引入额外平台矩阵、常驻任务或缓存上传；当前运行较短，尚无缓存净收益证据。
