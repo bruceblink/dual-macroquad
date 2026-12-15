@@ -188,6 +188,7 @@ def collect(bundle, upstream_dir, output, revision, ceiling):
             "cargo_lock_sha256": info["cargo_lock_sha256"], "target": native.TARGET,
             "glibc_ceiling": ceiling, "abi_pass": report["abi_pass"],
             "registry_count": len(report["registry_packages"]),
+            "local_packages": report["local_packages"],
             "registry_notice_count": sum(len(p["notices"]) for p in report["registry_packages"]),
             "supplements": supplements, "unresolved_notice_findings": unresolved,
             "license_review": "pending", "corresponding_source_review": "pending",

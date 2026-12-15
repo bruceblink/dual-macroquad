@@ -4,20 +4,17 @@
 
 本工具收集可追溯的许可证通知和对应源码候选材料，不执行法律审核或授权发布。原始 Cargo.lock 与 .crate 是依赖身份依据；上游仓库必须定位到 .cargo_vcs_info.json 对应的精确提交。不能用仓库默认分支或其他版本的许可证补齐历史版本缺项。
 
-M5-2C 对两个已知缺项建立显式映射：包名、版本、registry SHA-256、上游仓库、commit、tree、原始子目录。任何映射或源码不一致必须失败；更新依赖后须独立审查映射，不自动套用历史结论。
+M5-2C 历史上对两个已知缺项建立显式映射；当前只保留 dasp_sample 映射：包名、版本、registry SHA-256、上游仓库、commit、tree、原始子目录。任何映射或源码不一致必须失败；更新依赖后须独立审查映射，不自动套用历史结论。
 
 ## 收集与复核
 
 要求 Python 3.12+、Git、Cargo、binutils、已锁定并缓存的 registry 源码、可信的本地开发包。先准备精确上游 Git 对象（仅此准备阶段需网络）：
 
 ~~~bash
-mkdir -p /tmp/dual-upstream/dasp_sample-0.11.0 /tmp/dual-upstream/quad-rand-0.2.3
+mkdir -p /tmp/dual-upstream/dasp_sample-0.11.0
 git -C /tmp/dual-upstream/dasp_sample-0.11.0 init
 git -C /tmp/dual-upstream/dasp_sample-0.11.0 fetch --depth=1 --no-tags \
   https://github.com/RustAudio/dasp.git 97c3bb9b2363c0b46ac1633858bf1054fd02a980
-git -C /tmp/dual-upstream/quad-rand-0.2.3 init
-git -C /tmp/dual-upstream/quad-rand-0.2.3 fetch --depth=1 --no-tags \
-  https://github.com/not-fl3/quad-rand.git e110e57ea050a48c6a04d821fa3963c3b6d0f9d0
 ~~~
 
 使用已验证的开发包，独立核对其完整 commit SHA 和二进制归档 SHA-256，设置以下变量。路径与 SHA 均须指向真实包，不能照搬其他包的证据。
@@ -39,13 +36,13 @@ collect 返回 0 表示本次 ABI 与已知候选材料缺项检查通过；2 �
 ## 真实缺项
 
 - dasp_sample 0.11.0：在精确上游 commit 的仓库根目录找回原始 LICENSE-MIT 和 LICENSE-APACHE；7 个原始源码/清单文件逐字节匹配。LICENSE-APACHE 是版权和 Apache-2.0 授权通知，引用完整许可证，不能误认为完整 Apache-2.0 文本。原始通知随证据保留；实际许可选择、完整文本及适用范围仍须审核。
-- quad-rand 0.2.3：精确上游 commit 的 9 个普通文件与原始 crate 的对应文件匹配，只有 Cargo.toml 第 6 行 MIT 声明；未找到独立许可证/版权通知或其他内联候选文本。声明不等同完整通知。保持 no_notice_candidates，须取得与该版本匹配的权利人授权/通知材料，或者独立审查替代依赖。此结论不等同认定该 crate 无许可证。
+- 历史 registry quad-rand 0.2.3（已从锁定 registry 依赖移除）：精确上游 commit 的 9 个普通文件与原始 crate 的对应文件匹配，只有 Cargo.toml 第 6 行 MIT 声明；未找到独立许可证/版权通知或其他内联候选文本。声明不等同完整通知。历史记录为 no_notice_candidates；当前使用项目源码内的兼容实现，仍须独立审核其来源和通知。此结论不等同认定该 crate 无许可证。
 
 原始 dasp 通知及其准确来源见 [归档说明](third-party/dasp_sample/0.11.0/PROVENANCE.md)。实际 M5-2C 审计见 [验收记录](acceptance/macroquad/2026-12-13-m52c.md)。
 
 ## 发行阻塞
 
-证据集合仍包含构建/测试依赖、系统库、工具链和素材的待审范围。`quad-rand` 上游通知缺项已通过本地兼容实现移除。`dasp_sample 0.11.0` 的通知和完整对应源码审核仍为 pending。禁止将开发包、证据文件或通过的 CI 当作授权发行。
+证据集合仍包含构建/测试依赖、系统库、工具链和素材的待审范围。`quad-rand` 原 registry 依赖已通过本地兼容实现替换。审计只接受精确本地路径、版本、MIT 声明及非空 LICENSE；通知单独记录，不伪造 registry 校验值，来源及许可证审核仍为 pending。`dasp_sample 0.11.0` 的通知和完整对应源码审核仍为 pending。禁止将开发包、证据文件或通过的 CI 当作授权发行。
 
 macOS/Windows 原生开发包的实现可以继续，但每个平台必须独立收集该目标解析的依赖与资产材料。公开发行仍受 RELEASE.md 所有门禁约束。本阶段不创建 Tag、签名或 Release。
 
