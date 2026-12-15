@@ -60,6 +60,19 @@ BUILD.json 包含 signing=ad-hoc-local-only、notarized=false、runtime_verified
 
 ## M5-3B 原生运行验收
 
+### 可复跑窗口启动烟测
+
+在已登录的 macOS 图形桌面会话中执行下列命令。需要本机 Apple Silicon、Xcode Command Line Tools（含 Swift）、Python 3.12+。输出目录必须不存在：
+
+~~~bash
+python3 -B scripts/smoke_macos.py /tmp/dual-macos-dev \
+  --expected-revision "$SHA" --out /tmp/dual-macos-window-smoke
+~~~
+
+工具复核精确源码、归档和实际 staged App 签名；启动独立包内进程（非 Finder/open），禁用设置持久化。连续观察到同一个可见普通窗口至少一秒后结束该测试进程。退出码 0 为窗口启动专项通过，1 为失败，2 为桌面不可用。SMOKE.json 记录归档身份与窗口结果；尝试启动进程时创建 client.log（即使启动或窗口检查失败也保留日志）。不采集屏幕内容，不注入输入，不请求隐私权限；如果无法访问 WindowServer，不启动客户端。不能据此推断像素正确、物理音频、HiDPI、双窗口对局或正式发行已验证。见 [烟测工具验收记录](acceptance/macroquad/2026-12-15-m53b-window-smoke.md)。
+
+### 完整运行验收
+
 仅在已验证来源的本地开发包上执行；不关闭 Gatekeeper，不更改 quarantine 属性，不使用 sudo 安装。按包内 RUN.md 解包到新目录。
 
 - 原生 build 与 verify --native 均通过；记录完整 commit、归档 SHA-256、SDK、系统版本、Apple Silicon 机型、codesign 和 Mach-O 检查结果。
@@ -67,4 +80,4 @@ BUILD.json 包含 signing=ad-hoc-local-only、notarized=false、runtime_verified
 - 实际双窗口本机联机：从包内启动 dual-relay，两个独立游戏进程进入模式 5；完成完整比赛、双方重置、再战、超时、断线和重新连接，核对生命周期日志、状态摘要和截图。
 - 原生音频与实际设备测试独立记录；未覆盖的 OS 或设备明确标注。正式发行仍需对应源码、第三方通知、可信签名、公证（如适用）及 RELEASE.md 门禁。
 
-M5-3A 只在 Linux 完成结构/负例测试及真实 LLD arm64 Mach-O 测试文件解析。M5-4A 补充 aarch64-apple-darwin 锁定工作区类型检查通过，见 [跨目标专项记录](acceptance/macroquad/2026-12-14-m54a.md)。2026-12-15 已完成 Apple Silicon 原生构建、codesign ad-hoc 签名和独立结构复核，见 [M5-3B 部分验收记录](acceptance/macroquad/2026-12-15-m53b-build.md)。GUI、物理音频与双窗口运行验收尚未执行。常规 CI 只增加纯 Python/Git 测试，不安装 macOS SDK、不新增平台 Job。
+M5-3A 只在 Linux 完成结构/负例测试及真实 LLD arm64 Mach-O 测试文件解析。M5-4A 补充 aarch64-apple-darwin 锁定工作区类型检查通过，见 [跨目标专项记录](acceptance/macroquad/2026-12-14-m54a.md)。2026-12-15 已完成 Apple Silicon 原生构建、codesign ad-hoc 签名和独立结构复核，见 [M5-3B 部分验收记录](acceptance/macroquad/2026-12-15-m53b-build.md)。原生窗口启动工具已实现；当前执行环境的 WindowServer 不可用，实际 GUI、物理音频与双窗口运行验收尚未通过。常规 CI 只增加纯 Python/Git 测试，不安装 macOS SDK、不新增平台 Job。
