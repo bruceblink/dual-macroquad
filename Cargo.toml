@@ -19,3 +19,6 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = "deny"
+
+[patch.crates-io]
+quad-rand = { path = "vendor/quad-rand" }
