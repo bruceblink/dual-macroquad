@@ -23,6 +23,9 @@ on:
       - 'scripts/test_license_evidence.py'
       - 'scripts/package_macos.py'
       - 'scripts/test_package_macos.py'
+      - 'scripts/smoke_macos.py'
+      - 'scripts/macos_window_probe.swift'
+      - 'scripts/test_smoke_macos.py'
       - 'scripts/package_windows.py'
       - 'scripts/test_package_windows.py'
       - 'docs/WINDOWS_RUN.md'
@@ -61,6 +64,9 @@ on:
       - 'scripts/test_license_evidence.py'
       - 'scripts/package_macos.py'
       - 'scripts/test_package_macos.py'
+      - 'scripts/smoke_macos.py'
+      - 'scripts/macos_window_probe.swift'
+      - 'scripts/test_smoke_macos.py'
       - 'scripts/package_windows.py'
       - 'scripts/test_package_windows.py'
       - 'docs/WINDOWS_RUN.md'
@@ -107,6 +113,7 @@ jobs:
           python3 -B scripts/test_linux_baseline.py
           python3 -B scripts/test_license_evidence.py
           python3 -B scripts/test_package_macos.py
+          python3 -B scripts/test_smoke_macos.py
           python3 -B scripts/test_package_windows.py
       - name: Check formatting
         run: |

@@ -22,6 +22,8 @@
 
 设置持久化测试纳入既有 Rust 工作区测试，不增加触发路径或 Job。专项 smoke 使用独立设置目录或显式禁用持久化，不读写真实用户配置。
 
+M5-3B 原生窗口启动 smoke 增加 10 项跨主机 Python 回归，以及三个精确触发路径。Ubuntu CI 不启动 macOS 应用、不编译 Swift；实际 WindowServer 专项独立执行，不新增 Job。
+
 本地开发仍须按 ROADMAP 执行相关窗口/PCM smoke；CI 的语法检查不替代图形验收。不要因为文档提交未触发 CI 而把它标记为已通过 CI。
 
 ## 优化基线与测量
